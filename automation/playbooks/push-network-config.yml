@@ -1,0 +1,32 @@
+# Draft written Nov 28, 2026. Not loaded, not verified.
+---
+# Pushes the .cfg file for each router from configs/.
+# Copy-based on purpose: the .cfg files are the source I wrote
+# and reviewed, so the playbook sends them as they are instead
+# of building config from templates.
+# Run from the automation/ folder:
+#   ansible-playbook playbooks/push-network-config.yml --ask-pass --ask-become-pass
+# Do not run this before the Dec 2 GNS3 check. If the topology
+# in the project differs, the .cfg files need rework first.
+- name: Push router configs
+  hosts: routers
+  gather_facts: false
+  vars:
+    config_by_host:
+      hq-r1: hq-router.cfg
+      br1-r1: br1-router.cfg
+      br2-r1: br2-router.cfg
+  tasks:
+    - name: Load the config file for this router
+      ansible.builtin.set_fact:
+        config_lines: "{{ lookup('ansible.builtin.file', '../../configs/' + config_by_host[inventory_hostname]).splitlines() }}"
+
+    - name: Push config lines to the router
+      cisco.ios.ios_config:
+        lines: "{{ config_lines | reject('match', '^!') | reject('match', '^$') | reject('equalto', 'end') | list }}"
+      notify: Save running config
+
+  handlers:
+    - name: Save running config
+      cisco.ios.ios_config:
+        save_when: modified
