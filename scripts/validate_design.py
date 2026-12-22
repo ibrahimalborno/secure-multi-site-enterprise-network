@@ -305,6 +305,36 @@ def read_checklist():
     return rows
 
 
+# Live checks that show the state of each branch tunnel.
+TUNNEL_CHECKS = {"BR1": ["B1", "B2", "B4"], "BR2": ["D1", "D2", "D4"]}
+
+
+def read_decisions():
+    text = (ROOT / "docs" / "design-decisions.md").read_text(encoding="utf-8")
+    plain = lambda t: re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", " ".join(t.split()))
+    return [dict(title=part.split("\n", 1)[0].strip(), text=plain(part.split("\n", 1)[1]))
+            for part in text.split("\n## ")[1:]]
+
+
+def read_build_steps():
+    text = (ROOT / "docs" / "replicate.md").read_text(encoding="utf-8")
+    return re.findall(r"^\d+\. (.+)$", text, re.M)
+
+
+def copy_logs(live):
+    """Copy the saved output behind each result so the site can show it."""
+    folder = DATA / "evidence"
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("*.log"):
+        old.unlink()
+    for row in live:
+        link = re.search(r"\]\(\.\./(evidence/[^)]+\.log)\)", row["result"] or "")
+        row["log"] = f"{row['id']}.log" if link else None
+        if link:
+            shutil.copyfile(ROOT / link[1], folder / row["log"])
+        row["text"] = re.sub(r",? ?\[[^\]]+\]\([^)]+\)", "", row["result"]) if row["result"] else None
+
+
 def write_outputs(plan, configs, report, tunnels, live):
     count = lambda word: sum(r["result"] == word for r in report.rows)
     waiting = sum(not r["result"] for r in live)
@@ -321,6 +351,7 @@ def write_outputs(plan, configs, report, tunnels, live):
     lines += [f"| {r['id']} | {r['check']} | {r['result'] or 'Pending -- needs the live build'} |" for r in live]
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
+    copy_logs(live)
     copies = DATA / "configs"
     copies.mkdir(parents=True, exist_ok=True)
     for old in copies.glob("*.cfg"):
@@ -344,7 +375,10 @@ def write_outputs(plan, configs, report, tunnels, live):
                 tunnels=[dict(ends=[dict(device=e["device"], site=site_of[e["device"]], wan=e["wan"],
                                          address=e["address"], subnets=routed(site_of[e["device"]])) for e in t])
                          for t in tunnels],
+                decisions=read_decisions(), build_steps=read_build_steps(),
                 design_checks=report.rows, live_checks=live)
+    for t in data["tunnels"]:
+        t["checks"] = next(TUNNEL_CHECKS[e["site"]] for e in t["ends"] if e["site"] in TUNNEL_CHECKS)
     (DATA / "network-data.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(lines[4])
     for r in report.rows:

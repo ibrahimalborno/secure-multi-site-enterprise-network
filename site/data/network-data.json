@@ -614,6 +614,11 @@
             "10.10.50.0/24"
           ]
         }
+      ],
+      "checks": [
+        "B1",
+        "B2",
+        "B4"
       ]
     },
     {
@@ -642,8 +647,68 @@
             "10.10.50.0/24"
           ]
         }
+      ],
+      "checks": [
+        "D1",
+        "D2",
+        "D4"
       ]
     }
+  ],
+  "decisions": [
+    {
+      "title": "VLANs by role",
+      "text": "I separated Users (10), Servers (20) and Management (30) at each site so I can set different access rules for each group. HQ also has Transit (40) between the core and the firewalls, DMZ (50) for the web and mail servers, and Guest (99). Neither branch has a guest subnet in the plan."
+    },
+    {
+      "title": "Inter-VLAN routing",
+      "text": "HQ-CORE1 owns the .1 gateway for Users, Servers, Management and Guest at HQ. The firewall pair owns the DMZ gateway and the Transit address that leads to it. At each branch the router owns the .1 gateways on subinterfaces. My first draft left this open between the router and pfSense. I settled it this way so each gateway has one owner."
+    },
+    {
+      "title": "Where the access rules run",
+      "text": "Traffic between HQ VLANs crosses HQ-CORE1, so the VLAN rules run there. The firewall pair filters traffic to and from the DMZ. The branches have no firewall of their own in the device list, so the branch router applies the branch rules."
+    },
+    {
+      "title": "DHCP and DNS",
+      "text": "HQ-DC1 serves DNS for lab.local and DHCP for the four HQ client scopes. HQ-CORE1 relays DHCP for the VLANs the server is not in. The branch test PCs use static addresses and point at HQ-DC1 for DNS. My first draft had pfSense doing this at each site. One server is easier to check."
+    },
+    {
+      "title": "File sharing",
+      "text": "HQ-FILE1 shares files over SMB on TCP 445. The share is read-only. HQ Users and the branch Users VLANs can reach it. I opened 445 to this one host and left it closed everywhere else."
+    },
+    {
+      "title": "Firewall high availability",
+      "text": "HQ-FW1 is the primary and HQ-FW2 is the secondary. They share a virtual address on Transit and one on DMZ, and both move together. A separate link carries connection state so open sessions should survive a failover."
+    },
+    {
+      "title": "VPNs back to HQ",
+      "text": "Each branch has its own IPsec tunnel to HQ, and OSPF runs over each tunnel. Traffic between the two branches goes through HQ."
+    },
+    {
+      "title": "IP plan",
+      "text": "I use the second octet for the site (10 for HQ, 20 for BR1 and 30 for BR2) and the third for the VLAN in each /24. Tunnel links use 10.255.0.0/30 and 10.255.0.4/30. The core uplink uses 10.255.1.0/30 and the firewall sync link uses 10.255.1.4/30. The full plan is in ip-plan.json."
+    },
+    {
+      "title": "Linux build",
+      "text": "I have no Cisco or pfSense images, and the budget is zero. I build the same design in one Ubuntu VM. Each device is a network namespace. FRRouting does OSPF, strongSwan does IPsec, Linux bridges do the VLANs, nftables does the filtering and keepalived does the firewall pair. The Cisco style configs stay as the design source."
+    },
+    {
+      "title": "Monitoring",
+      "text": "HQ-MON1 runs Suricata on a mirror port, so it sees a copy of the traffic and cannot slow anything down. I left Wazuh out of this build. Its manager alone needs about 8 GB of memory, and I keep the whole VM at 4 GB."
+    },
+    {
+      "title": "Left out",
+      "text": "BGP with two ISPs and the AWS site are goals in the README. I did not write configs for them. HQ-R1 has no internet next hop yet, so internet access is not part of the tests."
+    }
+  ],
+  "build_steps": [
+    "Install VirtualBox and create a VM with 4 GB of memory, 2 CPUs and a 30 GB dynamic disk.",
+    "Install Ubuntu Server 24.04 in the VM and create your own user account.",
+    "Copy the `automation/vm` folder from this repo into the VM.",
+    "Run `sudo bash install-lab.sh` in that folder. It installs the free packages and builds every device in stage order.",
+    "Wait for the checks to finish. If they all pass, the VM restarts once and runs them again.",
+    "Read the saved output in `/var/lib/multisite/results` and compare it with the verification plan.",
+    "If you change the design, run `python scripts/validate_design.py` before you build it again."
   ],
   "design_checks": [
     {
@@ -709,7 +774,9 @@
       "check": "Core uplink answers",
       "command": "`ip netns exec HQ-R1 ping -c 3 10.255.1.2`",
       "expect": "3 of 3 replies",
-      "result": "Pass, [log](../evidence/hq-03/C1.log)"
+      "result": "Pass, [log](../evidence/hq-03/C1.log)",
+      "log": "C1.log",
+      "text": "Pass"
     },
     {
       "id": "C2",
@@ -717,7 +784,9 @@
       "check": "OSPF between HQ-R1 and HQ-CORE1",
       "command": "`ip netns exec HQ-R1 vtysh -N HQ-R1 -c 'show ip ospf neighbor'`",
       "expect": "4.4.4.4 in Full state",
-      "result": "Pass, [log](../evidence/hq-03/C2.log)"
+      "result": "Pass, [log](../evidence/hq-03/C2.log)",
+      "log": "C2.log",
+      "text": "Pass"
     },
     {
       "id": "C3",
@@ -725,7 +794,9 @@
       "check": "HQ-R1 learns every HQ subnet",
       "command": "`ip -n HQ-R1 route`",
       "expect": "Six HQ /24 routes via 10.255.1.2",
-      "result": "Pass, [log](../evidence/hq-03/C3.log)"
+      "result": "Pass, [log](../evidence/hq-03/C3.log)",
+      "log": "C3.log",
+      "text": "Pass"
     },
     {
       "id": "C4",
@@ -733,7 +804,9 @@
       "check": "Only one firewall holds the virtual addresses",
       "command": "`ip -n HQ-FW1 -br addr` and the same on HQ-FW2",
       "expect": "10.10.40.1 and 10.10.50.1 on HQ-FW1 only",
-      "result": "Pass, [log](../evidence/hq-03/C4.log)"
+      "result": "Pass, [log](../evidence/hq-03/C4.log)",
+      "log": "C4.log",
+      "text": "Pass"
     },
     {
       "id": "C5",
@@ -741,7 +814,9 @@
       "check": "Firewall pair in sync",
       "command": "`ip netns exec HQ-FW2 conntrack -L -p tcp --dport 25` during an open mail session",
       "expect": "The same session listed on both firewalls",
-      "result": "Pass, [log](../evidence/hq-03/C5.log)"
+      "result": "Pass, [log](../evidence/hq-03/C5.log)",
+      "log": "C5.log",
+      "text": "Pass"
     },
     {
       "id": "C6",
@@ -749,7 +824,9 @@
       "check": "Failover",
       "command": "Stop keepalived on HQ-FW1, then fetch the web page from HQ Users",
       "expect": "Both virtual addresses move to HQ-FW2 and the page still loads",
-      "result": "Pass, [log](../evidence/hq-03/C6.log)"
+      "result": "Pass, [log](../evidence/hq-03/C6.log)",
+      "log": "C6.log",
+      "text": "Pass"
     },
     {
       "id": "C7",
@@ -757,7 +834,9 @@
       "check": "Recovery after failover",
       "command": "Start keepalived on HQ-FW1 again",
       "expect": "Both virtual addresses return to HQ-FW1",
-      "result": "Pass, [log](../evidence/hq-03/C7.log)"
+      "result": "Pass, [log](../evidence/hq-03/C7.log)",
+      "log": "C7.log",
+      "text": "Pass"
     },
     {
       "id": "H1",
@@ -765,7 +844,9 @@
       "check": "Every HQ device exists",
       "command": "`ip netns list`",
       "expect": "11 HQ names",
-      "result": "Pass, [log](../evidence/hq-03/H1.log)"
+      "result": "Pass, [log](../evidence/hq-03/H1.log)",
+      "log": "H1.log",
+      "text": "Pass"
     },
     {
       "id": "H2",
@@ -773,7 +854,9 @@
       "check": "Every HQ host reaches its gateway",
       "command": "`ip netns exec HQ-DC1 ping -c 3 10.10.20.1` and the same on the other hosts",
       "expect": "3 of 3 replies each",
-      "result": "Pass, [log](../evidence/hq-03/H2.log)"
+      "result": "Pass, [log](../evidence/hq-03/H2.log)",
+      "log": "H2.log",
+      "text": "Pass"
     },
     {
       "id": "H3",
@@ -781,7 +864,9 @@
       "check": "DHCP leases for all four HQ scopes",
       "command": "`udhcpc -i data -n -q` on a temporary client in VLANs 10, 20, 30 and 99",
       "expect": "One lease from each scope",
-      "result": "Pass, [log](../evidence/hq-03/H3.log)"
+      "result": "Pass, [log](../evidence/hq-03/H3.log)",
+      "log": "H3.log",
+      "text": "Pass"
     },
     {
       "id": "H4",
@@ -789,7 +874,9 @@
       "check": "DNS answers from HQ Users",
       "command": "`dig @10.10.20.10 web.lab.local A`",
       "expect": "10.10.50.10",
-      "result": "Pass, [log](../evidence/hq-03/H4.log)"
+      "result": "Pass, [log](../evidence/hq-03/H4.log)",
+      "log": "H4.log",
+      "text": "Pass"
     },
     {
       "id": "H5",
@@ -797,7 +884,9 @@
       "check": "Users reach the DMZ web server",
       "command": "`curl https://web.lab.local/` from HQ Users",
       "expect": "HTTP 200",
-      "result": "Pass, [log](../evidence/hq-03/H5.log)"
+      "result": "Pass, [log](../evidence/hq-03/H5.log)",
+      "log": "H5.log",
+      "text": "Pass"
     },
     {
       "id": "H6",
@@ -805,7 +894,9 @@
       "check": "Users reach the DMZ mail server",
       "command": "SMTP EHLO to 10.10.50.20 port 25 from HQ Users",
       "expect": "Code 250",
-      "result": "Pass, [log](../evidence/hq-03/H6.log)"
+      "result": "Pass, [log](../evidence/hq-03/H6.log)",
+      "log": "H6.log",
+      "text": "Pass"
     },
     {
       "id": "H7",
@@ -813,7 +904,9 @@
       "check": "Users open the file share",
       "command": "`smbclient -N //10.10.20.20/share -c 'get readme.txt'` from HQ Users",
       "expect": "The file arrives and matches the original",
-      "result": "Pass, [log](../evidence/hq-03/H7.log)"
+      "result": "Pass, [log](../evidence/hq-03/H7.log)",
+      "log": "H7.log",
+      "text": "Pass"
     },
     {
       "id": "H8",
@@ -821,7 +914,9 @@
       "check": "The file share is read-only",
       "command": "`smbclient -N //10.10.20.20/share -c 'put test.txt'` from HQ Users",
       "expect": "Access denied",
-      "result": "Pass, [log](../evidence/hq-03/H8.log)"
+      "result": "Pass, [log](../evidence/hq-03/H8.log)",
+      "log": "H8.log",
+      "text": "Pass"
     },
     {
       "id": "H9",
@@ -829,7 +924,9 @@
       "check": "Users cannot reach Management",
       "command": "TCP 22 to 10.10.30.1 from HQ Users",
       "expect": "Timed out, drop counter rises",
-      "result": "Pass, [log](../evidence/hq-03/H9.log)"
+      "result": "Pass, [log](../evidence/hq-03/H9.log)",
+      "log": "H9.log",
+      "text": "Pass"
     },
     {
       "id": "H10",
@@ -837,7 +934,9 @@
       "check": "Servers cannot start connections to Users",
       "command": "TCP to a Users client from HQ-FILE1",
       "expect": "Timed out, drop counter rises",
-      "result": "Pass, [log](../evidence/hq-03/H10.log)"
+      "result": "Pass, [log](../evidence/hq-03/H10.log)",
+      "log": "H10.log",
+      "text": "Pass"
     },
     {
       "id": "H11",
@@ -845,7 +944,9 @@
       "check": "Guest gets DNS but no internal access",
       "command": "`dig @10.10.20.10`, then TCP 443, 445 and 22 to HQ addresses from Guest",
       "expect": "DNS answers, every other attempt times out",
-      "result": "Pass, [log](../evidence/hq-03/H11.log)"
+      "result": "Pass, [log](../evidence/hq-03/H11.log)",
+      "log": "H11.log",
+      "text": "Pass"
     },
     {
       "id": "H12",
@@ -853,7 +954,9 @@
       "check": "DMZ cannot start connections inward",
       "command": "TCP to 10.10.20.10 port 53 from HQ-WEB1",
       "expect": "Timed out, drop counter rises",
-      "result": "Pass, [log](../evidence/hq-03/H12.log)"
+      "result": "Pass, [log](../evidence/hq-03/H12.log)",
+      "log": "H12.log",
+      "text": "Pass"
     },
     {
       "id": "H13",
@@ -861,7 +964,9 @@
       "check": "DMZ port outside the rules is closed",
       "command": "TCP 22 to 10.10.50.10 from HQ Users",
       "expect": "Timed out",
-      "result": "Pass, [log](../evidence/hq-03/H13.log)"
+      "result": "Pass, [log](../evidence/hq-03/H13.log)",
+      "log": "H13.log",
+      "text": "Pass"
     },
     {
       "id": "H14",
@@ -869,7 +974,9 @@
       "check": "Monitoring host sees mirrored traffic",
       "command": "Ping 10.10.20.10 from HQ Users, then read the Suricata `fast.log` on HQ-MON1",
       "expect": "At least one alert for each ping",
-      "result": "Pass, [log](../evidence/hq-03/H14.log)"
+      "result": "Pass, [log](../evidence/hq-03/H14.log)",
+      "log": "H14.log",
+      "text": "Pass"
     },
     {
       "id": "H15",
@@ -877,7 +984,9 @@
       "check": "HQ comes back after a restart",
       "command": "Restart the VM, then repeat C2, C4, H1 and H5",
       "expect": "Same results with no manual steps",
-      "result": "Pass, [logs](../evidence/hq-03/). The VM restarted and I ran all 21 checks again."
+      "result": "Pass, [logs](../evidence/hq-03/). The VM restarted and I ran all 21 checks again.",
+      "log": null,
+      "text": "Pass. The VM restarted and I ran all 21 checks again."
     },
     {
       "id": "B1",
@@ -885,7 +994,9 @@
       "check": "IPsec tunnel to HQ",
       "command": "`swanctl --list-sas` for HQ-R1 and BR1-R1",
       "expect": "One established IKEv2 association and one installed child on each side",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "B2",
@@ -893,7 +1004,9 @@
       "check": "OSPF over the tunnel",
       "command": "`ip netns exec BR1-R1 vtysh -N BR1-R1 -c 'show ip ospf neighbor'`",
       "expect": "1.1.1.1 in Full state",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "B3",
@@ -901,7 +1014,9 @@
       "check": "Every BR1 test PC reaches HQ",
       "command": "`ip netns exec BR1-PC1 ping -c 3 10.10.20.10` and the same on PC2 and PC3",
       "expect": "3 of 3 replies each",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "B4",
@@ -909,7 +1024,9 @@
       "check": "WAN traffic is encrypted",
       "command": "`tcpdump -nn` on the BR1 WAN link during B3",
       "expect": "ESP packets, no readable ping",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "B5",
@@ -917,7 +1034,9 @@
       "check": "BR1 Users use the HQ services",
       "command": "DNS, HTTPS and the file share from BR1-PC1",
       "expect": "All three work",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "B6",
@@ -925,7 +1044,9 @@
       "check": "BR1 Users cannot reach Management",
       "command": "TCP 22 to 10.20.30.1 and 10.10.30.1 from BR1-PC1",
       "expect": "Both time out",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "D1",
@@ -933,7 +1054,9 @@
       "check": "IPsec tunnel to HQ",
       "command": "`swanctl --list-sas` for HQ-R1 and BR2-R1",
       "expect": "One established IKEv2 association and one installed child on each side",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "D2",
@@ -941,7 +1064,9 @@
       "check": "OSPF over the tunnel",
       "command": "`ip netns exec BR2-R1 vtysh -N BR2-R1 -c 'show ip ospf neighbor'`",
       "expect": "1.1.1.1 in Full state",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "D3",
@@ -949,7 +1074,9 @@
       "check": "Every BR2 test PC reaches HQ",
       "command": "`ip netns exec BR2-PC1 ping -c 3 10.10.20.10` and the same on PC2 and PC3",
       "expect": "3 of 3 replies each",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "D4",
@@ -957,7 +1084,9 @@
       "check": "WAN traffic is encrypted",
       "command": "`tcpdump -nn` on the BR2 WAN link during D3",
       "expect": "ESP packets, no readable ping",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "D5",
@@ -965,7 +1094,9 @@
       "check": "BR2 Users use the HQ services",
       "command": "DNS, HTTPS and the file share from BR2-PC1",
       "expect": "All three work",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "D6",
@@ -973,7 +1104,9 @@
       "check": "BR2 Users cannot reach Management",
       "command": "TCP 22 to 10.30.30.1 and 10.10.30.1 from BR2-PC1",
       "expect": "Both time out",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "D7",
@@ -981,7 +1114,9 @@
       "check": "Both tunnels stay up together",
       "command": "Repeat B2 while D2 passes",
       "expect": "HQ-R1 shows 2.2.2.2 and 3.3.3.3 in Full state",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "L1",
@@ -989,7 +1124,9 @@
       "check": "Every routing, firewall and monitoring device logs to HQ-MON1",
       "command": "`ls -l /var/log/multisite` in the VM",
       "expect": "One file with content for HQ-R1, HQ-CORE1, HQ-FW1, HQ-FW2, BR1-R1, BR2-R1 and HQ-MON1",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "L2",
@@ -997,7 +1134,9 @@
       "check": "Blocked traffic is logged",
       "command": "`grep users-drop` in the HQ-CORE1, BR1-R1 and BR2-R1 files",
       "expect": "The blocked attempts from H9, B6 and D6",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "L3",
@@ -1005,7 +1144,9 @@
       "check": "Firewall failover is logged",
       "command": "`grep -i 'master state'` in the HQ-FW1 and HQ-FW2 files",
       "expect": "A state change on each firewall",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     },
     {
       "id": "L4",
@@ -1013,7 +1154,9 @@
       "check": "Tunnel events are logged",
       "command": "`grep established` in the BR1-R1 and BR2-R1 files",
       "expect": "A tunnel established message from each branch",
-      "result": null
+      "result": null,
+      "log": null,
+      "text": null
     }
   ]
 }

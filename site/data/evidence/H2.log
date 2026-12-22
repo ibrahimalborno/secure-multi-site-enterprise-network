@@ -1,0 +1,55 @@
+$ in_ns HQ-DC1 ping -c 3 10.10.20.1
+Tue Dec 22 07:14:39 PM UTC 2026
+PING 10.10.20.1 (10.10.20.1) 56(84) bytes of data.
+64 bytes from 10.10.20.1: icmp_seq=1 ttl=64 time=0.150 ms
+64 bytes from 10.10.20.1: icmp_seq=2 ttl=64 time=0.076 ms
+64 bytes from 10.10.20.1: icmp_seq=3 ttl=64 time=0.080 ms
+
+--- 10.10.20.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2075ms
+rtt min/avg/max/mdev = 0.076/0.102/0.150/0.033 ms
+exit=0
+$ in_ns HQ-FILE1 ping -c 3 10.10.20.1
+Tue Dec 22 07:14:41 PM UTC 2026
+PING 10.10.20.1 (10.10.20.1) 56(84) bytes of data.
+64 bytes from 10.10.20.1: icmp_seq=1 ttl=64 time=0.301 ms
+64 bytes from 10.10.20.1: icmp_seq=2 ttl=64 time=0.078 ms
+64 bytes from 10.10.20.1: icmp_seq=3 ttl=64 time=0.086 ms
+
+--- 10.10.20.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2084ms
+rtt min/avg/max/mdev = 0.078/0.155/0.301/0.103 ms
+exit=0
+$ in_ns HQ-MON1 ping -c 3 10.10.20.1
+Tue Dec 22 07:14:43 PM UTC 2026
+PING 10.10.20.1 (10.10.20.1) 56(84) bytes of data.
+64 bytes from 10.10.20.1: icmp_seq=1 ttl=64 time=0.128 ms
+64 bytes from 10.10.20.1: icmp_seq=2 ttl=64 time=0.080 ms
+64 bytes from 10.10.20.1: icmp_seq=3 ttl=64 time=0.079 ms
+
+--- 10.10.20.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2066ms
+rtt min/avg/max/mdev = 0.079/0.095/0.128/0.022 ms
+exit=0
+$ in_ns HQ-WEB1 ping -c 3 10.10.50.1
+Tue Dec 22 07:14:45 PM UTC 2026
+PING 10.10.50.1 (10.10.50.1) 56(84) bytes of data.
+64 bytes from 10.10.50.1: icmp_seq=1 ttl=64 time=0.089 ms
+64 bytes from 10.10.50.1: icmp_seq=2 ttl=64 time=0.073 ms
+64 bytes from 10.10.50.1: icmp_seq=3 ttl=64 time=0.057 ms
+
+--- 10.10.50.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2079ms
+rtt min/avg/max/mdev = 0.057/0.073/0.089/0.013 ms
+exit=0
+$ in_ns HQ-MAIL1 ping -c 3 10.10.50.1
+Tue Dec 22 07:14:47 PM UTC 2026
+PING 10.10.50.1 (10.10.50.1) 56(84) bytes of data.
+64 bytes from 10.10.50.1: icmp_seq=1 ttl=64 time=0.953 ms
+64 bytes from 10.10.50.1: icmp_seq=2 ttl=64 time=0.064 ms
+64 bytes from 10.10.50.1: icmp_seq=3 ttl=64 time=0.035 ms
+
+--- 10.10.50.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2207ms
+rtt min/avg/max/mdev = 0.035/0.350/0.953/0.426 ms
+exit=0
