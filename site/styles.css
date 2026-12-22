@@ -30,7 +30,6 @@ h1{font-size:clamp(44px,min(6vw,10.5vh),112px);margin:.22em 0 .28em}
 .wires .good{stroke:var(--blue)}
 .wires .bad{stroke:var(--hot)}
 .device{cursor:pointer;outline:none}
-.device .body,.device .mark{transform-box:fill-box;transform-origin:50% 100%}
 .device .body{stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round;transition:transform .25s,opacity .25s}
 .device .ring{fill:none;stroke:none;stroke-width:5}
 .device:hover .body{transform:translateY(-9px)}
@@ -152,35 +151,11 @@ pre{font:14px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere
 .waiting{opacity:0}
 .word{display:inline-block;overflow:hidden;overflow:clip;overflow-clip-margin:.02em;padding:.06em .05em .2em;margin:-.06em -.05em -.2em;vertical-align:top}
 .word>span{display:inline-block;transform-origin:0 100%}
-#progress{position:fixed;z-index:9;inset:0 0 auto;height:6px;pointer-events:none}
-#progress:before{content:"";position:absolute;inset:0;background:var(--ink);transform:scaleX(var(--p,0));transform-origin:0 0}
-#progress i{position:absolute;top:-4px;left:calc(var(--p,0)*(100% - 16px));width:16px;height:16px;border-radius:50%;background:var(--hot);border:2.5px solid var(--ink)}
-.stage{position:relative;isolation:isolate}
-.stage:before{content:"";position:absolute;z-index:-1;inset:-60px;background:radial-gradient(#ffffff38 1.6px,transparent 2px) 0 0/30px 30px}
-.console,.stage>.fine,header{position:relative;z-index:2}
-header{background:var(--blue)}
 section{overflow-x:clip}
 @media print{.waiting{opacity:1}}
-.camera{transform-origin:0 0}
-.sparks{pointer-events:none}
-.sparks>*{transform-box:fill-box;transform-origin:center}
 .matrix .near{background:#17308f}
 @media(prefers-reduced-motion:no-preference){
-.stage:before{animation:drift 9s linear infinite}
-.camera{transition:transform 1.1s cubic-bezier(.45,0,.15,1)}
-#world svg{transition:translate .5s ease-out}
-.title{transition:opacity .5s,transform .7s}
-.device.down .body{transition:transform .5s cubic-bezier(.5,0,1,.6),opacity .8s;transform:translateY(12px) rotate(-14deg)}
-.device.alert .body{animation:worry .35s infinite alternate}
-.device .mark{transition:none}
-.device.down .mark,.device.alert .mark{animation:stamp .4s cubic-bezier(.2,1.7,.4,1)}
-.cable .core{animation:run 1s linear infinite}
 .tunnel:before{animation:slide 1.1s linear infinite}
-#disasters button{transition:transform .2s,background .2s}
-#disasters button:hover{transform:translateX(8px);background:repeating-linear-gradient(135deg,#ffa58c 0 14px,var(--hot) 14px 28px) 0 0/40px 100%;animation:hazard .7s linear infinite}
-#disasters button:active{transform:translateX(8px) scale(.96)}
-#telling h3{animation:rise .45s cubic-bezier(.2,.8,.2,1)}
-#telling>p{animation:rise .45s .07s cubic-bezier(.2,.8,.2,1) backwards}
 .matrix button{transition:background .15s,transform .15s}
 .matrix button:hover{transform:scale(1.18)}
 .matrix .picked{animation:stamp .35s cubic-bezier(.2,1.7,.4,1)}
@@ -189,19 +164,13 @@ section{overflow-x:clip}
 .cards article:hover{transform:translateY(-6px) rotate(-1.2deg)}
 #steps li:before{transition:transform .3s}
 #steps li:hover:before{transform:scale(1.15) rotate(-7deg)}
-nav a,footer a{background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .25s}
-nav a:hover{text-decoration:none;background-size:100% 2px}
+footer a{background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .25s}
+footer a:hover{text-decoration:none;background-size:100% 2px}
 dialog[open]{animation:open .35s cubic-bezier(.2,1.2,.4,1)}
-@keyframes drift{to{transform:translate(30px,30px)}}
-@keyframes run{to{stroke-dashoffset:-16}}
 @keyframes slide{to{background-position:16px 0,0 0}}
-@keyframes worry{from{transform:translateX(-2.5px)}to{transform:translateX(2.5px)}}
 @keyframes stamp{from{scale:2.4;opacity:0}}
-@keyframes hazard{to{background-position:40px 0}}
-@keyframes rise{from{transform:translateY(22px);opacity:0}}
 @keyframes open{from{transform:translateY(60px) scale(.94);opacity:0}}
 }
-.title.away{opacity:0;transform:translateX(-50px)}
 @media(prefers-reduced-motion:no-preference){
 .led,.rack i{animation:blink 2s infinite steps(1)}
 .device.alert .ring{animation:pulse 1s infinite}
