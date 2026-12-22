@@ -12,7 +12,8 @@ gave_up(){ new_lines | grep 'giving up after' >/dev/null; }
 start=$(wc -l <"$hqlog")
 pings=$(mktemp)
 # Not in_ns here: a function in the background would ignore the stop signal below.
-ip netns exec BR1-PC1 ping -D -n -i 0.2 -w 420 10.10.20.10 >"$pings" 2>&1 &
+# Not -w either: with it, ping quits at the first network error.
+ip netns exec BR1-PC1 ping -D -n -i 0.2 -c 2100 10.10.20.10 >"$pings" 2>&1 &
 pinger=$!
 sleep 3
 for n in HQ-R1 BR1-R1; do

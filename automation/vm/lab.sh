@@ -32,6 +32,9 @@ case ${1:-} in
   bash "$here/ike.sh" up
   bash "$here/logging.sh"
   ;;
- down) down ;;
+ down)
+  # At shutdown the namespaces disappear with the kernel. Removing them one by one has frozen this VM for minutes.
+  [ "$(systemctl is-system-running 2>/dev/null)" = stopping ] || down
+  ;;
  *) echo "Usage: lab.sh up | down"; exit 2 ;;
 esac
