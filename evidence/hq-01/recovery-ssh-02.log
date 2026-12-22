@@ -1,0 +1,99 @@
++ date -u
+Tue Dec 22 03:36:50 PM UTC 2026
++ for n in HQ-R1 HQ-CORE1
++ ip netns exec HQ-R1 vtysh -N HQ-R1 -c 'show ip ospf neighbor'
+% Can't open configuration file /etc/frr/HQ-R1/vtysh.conf due to 'No such file or directory'.
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+4.4.4.4           1 Full/-          8m32s             34.141s 10.255.1.2      core:10.255.1.1                      0     0     0
+
++ ip -n HQ-R1 route
+10.10.10.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.20.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.30.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.40.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.50.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.99.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.255.1.0/30 dev core proto kernel scope link src 10.255.1.1 
++ for n in HQ-R1 HQ-CORE1
++ ip netns exec HQ-CORE1 vtysh -N HQ-CORE1 -c 'show ip ospf neighbor'
+% Can't open configuration file /etc/frr/HQ-CORE1/vtysh.conf due to 'No such file or directory'.
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+1.1.1.1           1 Full/-          8m32s             34.105s 10.255.1.1      edge:10.255.1.2                      0     0     0
+
++ ip -n HQ-CORE1 route
+10.10.10.0/24 dev br10 proto kernel scope link src 10.10.10.1 
+10.10.20.0/24 dev br20 proto kernel scope link src 10.10.20.1 
+10.10.30.0/24 dev br30 proto kernel scope link src 10.10.30.1 
+10.10.40.0/24 dev br40 proto kernel scope link src 10.10.40.2 
+10.10.50.0/24 via 10.10.40.1 dev br40 
+10.10.99.0/24 dev br99 proto kernel scope link src 10.10.99.1 
+10.255.1.0/30 dev edge proto kernel scope link src 10.255.1.2 
++ for n in HQ-FW1 HQ-FW2
++ ip -n HQ-FW1 -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+sync@if2         UP             10.255.1.5/30 fe80::340f:89ff:fe25:b2f2/64 
+inside@if9       UP             10.10.40.3/24 10.10.40.1/24 fe80::2427:11ff:fef6:a290/64 
+dmz@if10         UP             10.10.50.2/24 10.10.50.1/24 fe80::5454:e4ff:fe3d:e537/64 
++ ip netns exec HQ-FW1 conntrackd -C /run/HQ-FW1/ct.conf -s
+cache internal:
+current active connections:	           0
+connections created:		           0	failed:	           0
+connections updated:		           0	failed:	           0
+connections destroyed:		           0	failed:	           0
+
+external inject:
+connections created:		           0	failed:	           0
+connections updated:		           0	failed:	           0
+connections destroyed:		           0	failed:	           0
+
+traffic processed:
+                   0 Bytes                         0 Pckts
+
+UDP traffic (active device=sync):
+                4800 Bytes sent                 4840 Bytes recv
+                 337 Pckts sent                  336 Pckts recv
+                   0 Error send                    0 Error recv
+
+message tracking:
+                   0 Malformed msgs                    0 Lost msgs
+
++ for n in HQ-FW1 HQ-FW2
++ ip -n HQ-FW2 -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+sync@if2         UP             10.255.1.6/30 fe80::1c69:21ff:fe6d:634d/64 
+inside@if11      UP             10.10.40.4/24 fe80::5898:78ff:fead:c2a5/64 
+dmz@if12         UP             10.10.50.3/24 fe80::7c07:b4ff:feb9:fee/64 
++ ip netns exec HQ-FW2 conntrackd -C /run/HQ-FW2/ct.conf -s
+cache internal:
+current active connections:	           0
+connections created:		           0	failed:	           0
+connections updated:		           0	failed:	           0
+connections destroyed:		           0	failed:	           0
+
+external inject:
+connections created:		           0	failed:	           0
+connections updated:		           0	failed:	           0
+connections destroyed:		           0	failed:	           0
+
+traffic processed:
+                   0 Bytes                         0 Pckts
+
+UDP traffic (active device=sync):
+                4840 Bytes sent                 4800 Bytes recv
+                 336 Pckts sent                  337 Pckts recv
+                   0 Error send                    0 Error recv
+
+message tracking:
+                   0 Malformed msgs                    0 Lost msgs
+
++ ip netns exec HQ-CORE1 ping -c 3 10.10.40.1
+PING 10.10.40.1 (10.10.40.1) 56(84) bytes of data.
+64 bytes from 10.10.40.1: icmp_seq=1 ttl=64 time=0.385 ms
+64 bytes from 10.10.40.1: icmp_seq=2 ttl=64 time=0.047 ms
+64 bytes from 10.10.40.1: icmp_seq=3 ttl=64 time=0.043 ms
+
+--- 10.10.40.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2196ms
+rtt min/avg/max/mdev = 0.043/0.158/0.385/0.160 ms

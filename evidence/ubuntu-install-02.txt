@@ -1,0 +1,6 @@
+https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img 8b30889c4dd7210ebb9a875fb57ea0a678064afcbeea2c73fc921352dacf8757
+{
+    "message": "JSON schema error with API request '/v2/templates' and JSON data '{'name': 'Ubuntu Server 24.04 - lab base', 'template_type': 'qemu', 'compute_id': 'local', 'category': 'end_devices', 'qemu_path': 'C:\\\\Program Files\\\\GNS3\\\\qemu-3.1.0\\\\qemu-system-x86_64.exe', 'adapter_type': 'virtio-net-pci', 'adapters': 2, 'ram': 2048, 'cpus': 2, 'hda_disk_image': 'noble-server-cloudimg-amd64.img', 'hda_disk_interface': 'virtio', 'console_type': 'telnet', 'boot_priority': 'c', 'linked_clone': True, 'options': '-nographic', 'symbol': ':/symbols/server.svg'}': 'end_devices' is not valid under any of the given schemas",
+    "method": "POST",
+    "path": "/v2/templates",
+    "request": {

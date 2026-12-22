@@ -1,0 +1,26 @@
+multisite-lab
+               total        used        free      shared  buff/cache   available
+Mem:            9944         480        9479           0         223        9463
+Swap:           3914           0        3914
+6
+● multisite-core.service - Restore isolated HQ core lab namespaces
+     Loaded: loaded (/etc/systemd/system/multisite-core.service; enabled; preset: enabled)
+     Active: active (exited) since Tue 2026-12-22 15:27:18 UTC; 3s ago
+    Process: 771 ExecStartPre=/usr/bin/install -d -o frr -g frr /run/frr (code=exited, status=0/SUCCESS)
+    Process: 779 ExecStart=/bin/bash /usr/local/sbin/multisite-core (code=exited, status=0/SUCCESS)
+   Main PID: 779 (code=exited, status=0/SUCCESS)
+      Tasks: 18 (limit: 11835)
+     Memory: 41.1M (peak: 42.8M)
+        CPU: 2.111s
+     CGroup: /system.slice/multisite-core.service
+             ├─958 /usr/lib/frr/zebra -N HQ-R1 -d -f /etc/frr/HQ-R1/zebra.conf
+             ├─963 /usr/lib/frr/ospfd -N HQ-R1 -d -f /etc/frr/HQ-R1/ospfd.conf
+             ├─969 /usr/lib/frr/zebra -N HQ-CORE1 -d -f /etc/frr/HQ-CORE1/zebra.conf
+             ├─974 /usr/lib/frr/ospfd -N HQ-CORE1 -d -f /etc/frr/HQ-CORE1/ospfd.conf
+             ├─979 keepalived -P -p /run/HQ-FW1/main.pid -r /run/HQ-FW1/vrrp.pid -f /run/HQ-FW1/keep.conf
+             ├─980 keepalived -P -p /run/HQ-FW1/main.pid -r /run/HQ-FW1/vrrp.pid -f /run/HQ-FW1/keep.conf
+HQ-FW2
+HQ-FW1
+HQ-CORE1
+HQ-R1
+sudo: a password is required

@@ -1,0 +1,686 @@
+{
+  "project": "Secure Multi-Site Enterprise Network",
+  "sources": [
+    "architecture/ip-plan.json",
+    "configs/README.md",
+    "configs/pfsense-rules.md"
+  ],
+  "templates": {
+    "router": {
+      "name": null,
+      "pattern": "iosv(?!l2)|csr1000|c7200|c3725|c3745|c3640|ios[- ]?xe|iou.*l3"
+    },
+    "layer3": {
+      "name": null,
+      "pattern": "layer[ -]?3 switch|l3 switch|multilayer|iosvl2"
+    },
+    "layer2": {
+      "name": null,
+      "pattern": "layer[ -]?2|l2 switch|iosvl2|iou.*l2|iol.*l2"
+    },
+    "firewall": {
+      "name": null,
+      "pattern": "pfsense"
+    },
+    "host": {
+      "name": null,
+      "pattern": "vpcs"
+    },
+    "server": {
+      "name": null,
+      "pattern": "linux server|ubuntu|debian|alpine|windows server"
+    }
+  },
+  "stages": [
+    {
+      "site": "HQ",
+      "title": "HQ core",
+      "nodes": [
+        {
+          "name": "HQ-R1",
+          "site": "HQ",
+          "role": "Edge router",
+          "template": "router",
+          "stage": 1,
+          "config": "configs/hq-router.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "HQ-CORE1",
+          "site": "HQ",
+          "role": "Layer 3 core",
+          "template": "layer3",
+          "stage": 1,
+          "config": "configs/hq-core1.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "HQ-FW1",
+          "site": "HQ",
+          "role": "Primary pfSense",
+          "template": "firewall",
+          "stage": 1,
+          "config": "configs/hq-fw1.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "HQ-FW2",
+          "site": "HQ",
+          "role": "Secondary pfSense",
+          "template": "firewall",
+          "stage": 1,
+          "config": "configs/hq-fw2.cfg",
+          "startup": null,
+          "format": null
+        }
+      ],
+      "links": [
+        {
+          "ends": [
+            [
+              "HQ-R1",
+              "GigabitEthernet0/2"
+            ],
+            [
+              "HQ-CORE1",
+              "GigabitEthernet0/0"
+            ]
+          ],
+          "purpose": "Core uplink",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-CORE1",
+              "GigabitEthernet0/3"
+            ],
+            [
+              "HQ-FW1",
+              "inside"
+            ]
+          ],
+          "purpose": "inside",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-CORE1",
+              "GigabitEthernet0/5"
+            ],
+            [
+              "HQ-FW1",
+              "dmz"
+            ]
+          ],
+          "purpose": "dmz",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-CORE1",
+              "GigabitEthernet0/4"
+            ],
+            [
+              "HQ-FW2",
+              "inside"
+            ]
+          ],
+          "purpose": "inside",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-CORE1",
+              "GigabitEthernet0/6"
+            ],
+            [
+              "HQ-FW2",
+              "dmz"
+            ]
+          ],
+          "purpose": "dmz",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-FW1",
+              "sync"
+            ],
+            [
+              "HQ-FW2",
+              "sync"
+            ]
+          ],
+          "purpose": "Dedicated HA sync",
+          "ports": [
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "site": "HQ",
+      "title": "HQ access, DMZ, servers and monitoring",
+      "nodes": [
+        {
+          "name": "HQ-ACC1",
+          "site": "HQ",
+          "role": "Access switch",
+          "template": "layer2",
+          "stage": 2,
+          "config": "configs/hq-acc1.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "HQ-ACC2",
+          "site": "HQ",
+          "role": "Access switch",
+          "template": "layer2",
+          "stage": 2,
+          "config": "configs/hq-acc2.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "HQ-WEB1",
+          "site": "HQ",
+          "role": "Web server",
+          "template": "server",
+          "stage": 2,
+          "config": "configs/hq-web1.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "HQ-MAIL1",
+          "site": "HQ",
+          "role": "Mail server",
+          "template": "server",
+          "stage": 2,
+          "config": "configs/hq-mail1.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "HQ-DC1",
+          "site": "HQ",
+          "role": "Domain, DNS and DHCP server",
+          "template": "server",
+          "stage": 2,
+          "config": "configs/hq-dc1.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "HQ-FILE1",
+          "site": "HQ",
+          "role": "File server",
+          "template": "server",
+          "stage": 2,
+          "config": "configs/hq-file1.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "HQ-MON1",
+          "site": "HQ",
+          "role": "Suricata and Wazuh",
+          "template": "server",
+          "stage": 2,
+          "config": "configs/hq-mon1.cfg",
+          "startup": null,
+          "format": null
+        }
+      ],
+      "links": [
+        {
+          "ends": [
+            [
+              "HQ-CORE1",
+              "GigabitEthernet0/1"
+            ],
+            [
+              "HQ-ACC1",
+              "GigabitEthernet0/0"
+            ]
+          ],
+          "purpose": "802.1Q trunk",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-CORE1",
+              "GigabitEthernet0/2"
+            ],
+            [
+              "HQ-ACC2",
+              "GigabitEthernet0/0"
+            ]
+          ],
+          "purpose": "802.1Q trunk",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-ACC2",
+              "GigabitEthernet0/1"
+            ],
+            [
+              "HQ-WEB1",
+              "data"
+            ]
+          ],
+          "purpose": "Web server",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-ACC2",
+              "GigabitEthernet0/2"
+            ],
+            [
+              "HQ-MAIL1",
+              "data"
+            ]
+          ],
+          "purpose": "Mail server",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-ACC1",
+              "GigabitEthernet0/1"
+            ],
+            [
+              "HQ-DC1",
+              "data"
+            ]
+          ],
+          "purpose": "Domain, DNS and DHCP server",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-ACC1",
+              "GigabitEthernet0/2"
+            ],
+            [
+              "HQ-FILE1",
+              "data"
+            ]
+          ],
+          "purpose": "File server",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-ACC1",
+              "GigabitEthernet0/3"
+            ],
+            [
+              "HQ-MON1",
+              "data"
+            ]
+          ],
+          "purpose": "Suricata and Wazuh",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "HQ-ACC1",
+              "GigabitEthernet0/7"
+            ],
+            [
+              "HQ-MON1",
+              "mirror"
+            ]
+          ],
+          "purpose": "Passive SPAN",
+          "ports": [
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "site": "BR1",
+      "title": "Branch Office 1",
+      "nodes": [
+        {
+          "name": "BR1-R1",
+          "site": "BR1",
+          "role": "Branch router",
+          "template": "router",
+          "stage": 3,
+          "config": "configs/br1-router.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "BR1-SW1",
+          "site": "BR1",
+          "role": "Access and aggregation switch",
+          "template": "layer2",
+          "stage": 3,
+          "config": "configs/br1-sw1.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "BR1-PC1",
+          "site": "BR1",
+          "role": "VPCS test PC",
+          "template": "host",
+          "stage": 3,
+          "config": "configs/br1-pc1.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "BR1-PC2",
+          "site": "BR1",
+          "role": "VPCS test PC",
+          "template": "host",
+          "stage": 3,
+          "config": "configs/br1-pc2.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "BR1-PC3",
+          "site": "BR1",
+          "role": "VPCS test PC",
+          "template": "host",
+          "stage": 3,
+          "config": "configs/br1-pc3.cfg",
+          "startup": null,
+          "format": null
+        }
+      ],
+      "links": [
+        {
+          "ends": [
+            [
+              "HQ-R1",
+              "GigabitEthernet0/0"
+            ],
+            [
+              "BR1-R1",
+              "GigabitEthernet0/0"
+            ]
+          ],
+          "purpose": "WAN peers only. Confirm direct cable or define intermediate links.",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "BR1-R1",
+              "GigabitEthernet0/2"
+            ],
+            [
+              "BR1-SW1",
+              "GigabitEthernet0/0"
+            ]
+          ],
+          "purpose": "802.1Q trunk",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "BR1-SW1",
+              "GigabitEthernet0/1"
+            ],
+            [
+              "BR1-PC1",
+              "Ethernet0"
+            ]
+          ],
+          "purpose": "Test PC",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "BR1-SW1",
+              "GigabitEthernet0/2"
+            ],
+            [
+              "BR1-PC2",
+              "Ethernet0"
+            ]
+          ],
+          "purpose": "Test PC",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "BR1-SW1",
+              "GigabitEthernet0/3"
+            ],
+            [
+              "BR1-PC3",
+              "Ethernet0"
+            ]
+          ],
+          "purpose": "Test PC",
+          "ports": [
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "site": "BR2",
+      "title": "Branch Office 2 and test PCs",
+      "nodes": [
+        {
+          "name": "BR2-R1",
+          "site": "BR2",
+          "role": "Branch router",
+          "template": "router",
+          "stage": 4,
+          "config": "configs/br2-router.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "BR2-SW1",
+          "site": "BR2",
+          "role": "Access and aggregation switch",
+          "template": "layer2",
+          "stage": 4,
+          "config": "configs/br2-sw1.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "BR2-PC1",
+          "site": "BR2",
+          "role": "VPCS test PC",
+          "template": "host",
+          "stage": 4,
+          "config": "configs/br2-pc1.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "BR2-PC2",
+          "site": "BR2",
+          "role": "VPCS test PC",
+          "template": "host",
+          "stage": 4,
+          "config": "configs/br2-pc2.cfg",
+          "startup": null,
+          "format": null
+        },
+        {
+          "name": "BR2-PC3",
+          "site": "BR2",
+          "role": "VPCS test PC",
+          "template": "host",
+          "stage": 4,
+          "config": "configs/br2-pc3.cfg",
+          "startup": null,
+          "format": null
+        }
+      ],
+      "links": [
+        {
+          "ends": [
+            [
+              "HQ-R1",
+              "GigabitEthernet0/1"
+            ],
+            [
+              "BR2-R1",
+              "GigabitEthernet0/0"
+            ]
+          ],
+          "purpose": "WAN peers only. Confirm direct cable or define intermediate links.",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "BR2-R1",
+              "GigabitEthernet0/2"
+            ],
+            [
+              "BR2-SW1",
+              "GigabitEthernet0/0"
+            ]
+          ],
+          "purpose": "802.1Q trunk",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "BR2-SW1",
+              "GigabitEthernet0/1"
+            ],
+            [
+              "BR2-PC1",
+              "Ethernet0"
+            ]
+          ],
+          "purpose": "Test PC",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "BR2-SW1",
+              "GigabitEthernet0/2"
+            ],
+            [
+              "BR2-PC2",
+              "Ethernet0"
+            ]
+          ],
+          "purpose": "Test PC",
+          "ports": [
+            null,
+            null
+          ]
+        },
+        {
+          "ends": [
+            [
+              "BR2-SW1",
+              "GigabitEthernet0/3"
+            ],
+            [
+              "BR2-PC3",
+              "Ethernet0"
+            ]
+          ],
+          "purpose": "Test PC",
+          "ports": [
+            null,
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}

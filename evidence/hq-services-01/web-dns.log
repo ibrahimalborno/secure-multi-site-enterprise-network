@@ -1,0 +1,26 @@
++ date -u
+Tue Dec 22 03:48:22 PM UTC 2026
++ ip netns exec HQ-FILE1 dig +time=3 +tries=1 @10.10.20.10 web.lab.local A
+
+; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> +time=3 +tries=1 @10.10.20.10 web.lab.local A
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; WARNING: .local is reserved for Multicast DNS
+;; You are currently testing what happens when an mDNS query is leaked to DNS
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48681
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;web.lab.local.			IN	A
+
+;; ANSWER SECTION:
+web.lab.local.		0	IN	A	10.10.50.10
+
+;; Query time: 0 msec
+;; SERVER: 10.10.20.10#53(10.10.20.10) (UDP)
+;; WHEN: Tue Dec 22 15:48:22 UTC 2026
+;; MSG SIZE  rcvd: 58
+

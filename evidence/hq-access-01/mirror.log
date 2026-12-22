@@ -1,0 +1,12 @@
++ date -u
+Tue Dec 22 03:42:59 PM UTC 2026
++ ip netns exec HQ-ACC1 tc -s filter show dev trunk egress
+filter protocol all pref 49152 matchall chain 0 
+filter protocol all pref 49152 matchall chain 0 handle 0x1 
+  not_in_hw (rule hit 86)
+	action order 1: mirred (Egress Mirror to device port7) pipe
+	index 2 ref 1 bind 1 installed 10 sec used 0 sec firstused 10 sec
+	Action statistics:
+	Sent 7208 bytes 86 pkt (dropped 0, overlimits 0 requeues 0) 
+	backlog 0b 0p requeues 0
+

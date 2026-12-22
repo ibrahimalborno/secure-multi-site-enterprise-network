@@ -1,0 +1,21 @@
++ date -u
+Tue Dec 22 03:48:22 PM UTC 2026
++ systemctl status --no-pager lab-relay
+● lab-relay.service - /usr/sbin/dnsmasq -k --conf-file=/run/multisite-services/hq-relay.conf
+     Loaded: loaded (/run/systemd/transient/lab-relay.service; transient)
+  Transient: yes
+     Active: active (running) since Tue 2026-12-22 15:48:15 UTC; 6s ago
+   Main PID: 4402 (dnsmasq)
+      Tasks: 1 (limit: 11835)
+     Memory: 720.0K (peak: 1.5M)
+        CPU: 17ms
+     CGroup: /system.slice/lab-relay.service
+             └─4402 /usr/sbin/dnsmasq -k --conf-file=/run/multisite-services/hq-relay.conf
+
+Dec 22 15:48:15 multisite-lab systemd[1]: Starting lab-relay.service - /usr/sbin/dnsmasq -k --conf-file=/run/multisite-services/hq-relay.conf...
+Dec 22 15:48:15 multisite-lab systemd[1]: Started lab-relay.service - /usr/sbin/dnsmasq -k --conf-file=/run/multisite-services/hq-relay.conf.
+Dec 22 15:48:15 multisite-lab dnsmasq[4402]: started, version 2.91 DNS disabled
+Dec 22 15:48:15 multisite-lab dnsmasq[4402]: compile time options: IPv6 GNU-getopt DBus no-UBus i18n IDN2 DHCP DHCPv6 no-Lua TFTP conntrack ipset nftset auth DNSSEC loop-detect inotify dumpfile
+Dec 22 15:48:15 multisite-lab dnsmasq-dhcp[4402]: DHCP relay from 10.10.99.1 to 10.10.20.10 via br20
+Dec 22 15:48:15 multisite-lab dnsmasq-dhcp[4402]: DHCP relay from 10.10.30.1 to 10.10.20.10 via br20
+Dec 22 15:48:15 multisite-lab dnsmasq-dhcp[4402]: DHCP relay from 10.10.10.1 to 10.10.20.10 via br20

@@ -1,0 +1,16 @@
++ date -u
+Tue Dec 22 03:48:22 PM UTC 2026
++ systemctl status --no-pager lab-web
+● lab-web.service - /usr/bin/openssl s_server -accept 10.10.50.10:443 -cert web.crt -key web.key -www -quiet
+     Loaded: loaded (/run/systemd/transient/lab-web.service; transient)
+  Transient: yes
+     Active: active (running) since Tue 2026-12-22 15:48:16 UTC; 6s ago
+   Main PID: 4407 (openssl)
+      Tasks: 1 (limit: 11835)
+     Memory: 1.8M (peak: 2.1M)
+        CPU: 30ms
+     CGroup: /system.slice/lab-web.service
+             └─4407 /usr/bin/openssl s_server -accept 10.10.50.10:443 -cert web.crt -key web.key -www -quiet
+
+Dec 22 15:48:16 multisite-lab systemd[1]: Starting lab-web.service - /usr/bin/openssl s_server -accept 10.10.50.10:443 -cert web.crt -key web.key -www -quiet...
+Dec 22 15:48:16 multisite-lab systemd[1]: Started lab-web.service - /usr/bin/openssl s_server -accept 10.10.50.10:443 -cert web.crt -key web.key -www -quiet.

@@ -1,0 +1,12 @@
+gpg: /home/brahim/.gnupg/trustdb.gpg: trustdb created
+gpgv: Signature made Mon 21 Dec 2026 12:52:33 PM UTC
+gpgv:                using RSA key 0DCFCA5547B19D2A6099506096B3EE5F29111145
+gpgv: Good signature from "Wazuh.com (Wazuh Signing Key) <support@wazuh.com>"
+Packages.gz: OK
+Version: 4.14.12-1
+Depends: libc6 (>= 2.7), lsb-release, debconf, adduser
+Filename: pool/main/w/wazuh-manager/wazuh-manager_4.14.12-1_amd64.deb
+SHA256: 119c2fdba1bd4f7618f61cee1e6ee4681c9527a5c52016a03d23b84b8440d3fd
+manager.deb: OK
+Package: wazuh-manager
+Version: 4.14.12-1

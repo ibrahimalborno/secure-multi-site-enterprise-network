@@ -1,0 +1,6 @@
++ date -u
+Tue Dec 22 03:48:26 PM UTC 2026
++ cat sensor/fast.log
+12/22/2026-15:48:22.797029  [**] [1:1000001:1] HQ mirror echo [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.20.1:8 -> 10.10.20.10:0
+12/22/2026-15:48:23.849186  [**] [1:1000001:1] HQ mirror echo [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.20.1:8 -> 10.10.20.10:0
+12/22/2026-15:48:24.877116  [**] [1:1000001:1] HQ mirror echo [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.20.1:8 -> 10.10.20.10:0

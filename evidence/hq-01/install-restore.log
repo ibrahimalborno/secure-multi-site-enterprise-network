@@ -1,0 +1,4 @@
+Created symlink /etc/systemd/system/multi-user.target.wants/multisite-core.service → /etc/systemd/system/multisite-core.service.
+enabled
+baddb7073d553771646b95a1d94cf46d8e76a31932125922f2b0ba63187a9628  /usr/local/sbin/multisite-core
+0

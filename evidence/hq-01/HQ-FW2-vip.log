@@ -1,0 +1,9 @@
++ date -u
+Tue Dec 22 03:08:23 PM UTC 2026
++ ip -n HQ-FW2 -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+sync@if2         UP             10.255.1.6/30 fe80::f083:f8ff:fe1b:2bf2/64 
+inside@if11      UP             10.10.40.4/24 fe80::f89e:2bff:fe39:ec95/64 
+dmz@if12         UP             10.10.50.3/24 fe80::498:d7ff:fe2f:9445/64 
++ echo exit=0
+exit=0

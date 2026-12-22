@@ -1,0 +1,11 @@
++ date -u
+Tue Dec 22 03:48:22 PM UTC 2026
++ ip netns exec HQ-CORE1 ping -c 3 10.10.20.10
+PING 10.10.20.10 (10.10.20.10) 56(84) bytes of data.
+64 bytes from 10.10.20.10: icmp_seq=1 ttl=64 time=0.043 ms
+64 bytes from 10.10.20.10: icmp_seq=2 ttl=64 time=0.053 ms
+64 bytes from 10.10.20.10: icmp_seq=3 ttl=64 time=0.085 ms
+
+--- 10.10.20.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2080ms
+rtt min/avg/max/mdev = 0.043/0.060/0.085/0.017 ms

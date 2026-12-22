@@ -1,0 +1,9 @@
+https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img 8b30889c4dd7210ebb9a875fb57ea0a678064afcbeea2c73fc921352dacf8757
+{
+  "adapter_type": "virtio-net-pci",
+  "adapters": 2,
+  "bios_image": "",
+  "boot_priority": "c",
+  "builtin": false,
+  "category": "guest",
+  "cdrom_image": "",

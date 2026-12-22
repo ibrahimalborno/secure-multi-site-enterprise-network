@@ -1,0 +1,30 @@
+
+
+Name      : GNS3 VM
+State     : Running
+Status    : Operating normally
+Uptime    : 9.15:25:03.8090000
+Heartbeat : NoContact
+
+
+
+
+
+MacAddress  : 00155D0B0101
+SwitchName  : Default Switch
+IPAddresses : {}
+Status      : {LostCommunication}
+
+
+
+
+Name                    Enabled PrimaryStatusDescription
+----                    ------- ------------------------
+Guest Service Interface   False OK                      
+Heartbeat                  True No Contact              
+Key-Value Pair Exchange    True No Contact              
+Shutdown                   True No Contact              
+Time Synchronization       True No Contact              
+VSS                        True No Contact              
+
+

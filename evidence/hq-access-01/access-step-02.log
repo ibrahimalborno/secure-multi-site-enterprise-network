@@ -1,0 +1,5 @@
+/var/tmp/hq-access.OFyq4YiV
+Synchronizing state of suricata.service with SysV service script with /usr/lib/systemd/systemd-sysv-install.
+Executing: /usr/lib/systemd/systemd-sysv-install disable suricata
+Removed "/etc/systemd/system/multi-user.target.wants/suricata.service".
+Access step complete

@@ -1,0 +1,16 @@
++ date -u
+Tue Dec 22 03:48:22 PM UTC 2026
++ systemctl status --no-pager lab-mail
+● lab-mail.service - /usr/bin/python3 -m aiosmtpd -n -l 10.10.50.20:25 -c aiosmtpd.handlers.Sink
+     Loaded: loaded (/run/systemd/transient/lab-mail.service; transient)
+  Transient: yes
+     Active: active (running) since Tue 2026-12-22 15:48:16 UTC; 6s ago
+   Main PID: 4409 (python3)
+      Tasks: 1 (limit: 11835)
+     Memory: 14.2M (peak: 14.4M)
+        CPU: 108ms
+     CGroup: /system.slice/lab-mail.service
+             └─4409 /usr/bin/python3 -m aiosmtpd -n -l 10.10.50.20:25 -c aiosmtpd.handlers.Sink
+
+Dec 22 15:48:16 multisite-lab systemd[1]: Starting lab-mail.service - /usr/bin/python3 -m aiosmtpd -n -l 10.10.50.20:25 -c aiosmtpd.handlers.Sink...
+Dec 22 15:48:16 multisite-lab systemd[1]: Started lab-mail.service - /usr/bin/python3 -m aiosmtpd -n -l 10.10.50.20:25 -c aiosmtpd.handlers.Sink.

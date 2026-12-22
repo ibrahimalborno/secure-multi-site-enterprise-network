@@ -1,0 +1,24 @@
++ date -u
+Tue Dec 22 03:48:22 PM UTC 2026
++ systemctl status --no-pager lab-dns
+● lab-dns.service - /usr/sbin/dnsmasq -k --conf-file=/run/multisite-services/hq-dc1.conf
+     Loaded: loaded (/run/systemd/transient/lab-dns.service; transient)
+  Transient: yes
+     Active: active (running) since Tue 2026-12-22 15:48:15 UTC; 6s ago
+   Main PID: 4399 (dnsmasq)
+      Tasks: 1 (limit: 11835)
+     Memory: 748.0K (peak: 1.0M)
+        CPU: 11ms
+     CGroup: /system.slice/lab-dns.service
+             └─4399 /usr/sbin/dnsmasq -k --conf-file=/run/multisite-services/hq-dc1.conf
+
+Dec 22 15:48:15 multisite-lab dnsmasq[4399]: started, version 2.91 cachesize 150
+Dec 22 15:48:15 multisite-lab dnsmasq[4399]: compile time options: IPv6 GNU-getopt DBus no-UBus i18n IDN2 DHCP DHCPv6 no-Lua TFTP conntrack ipset nftset auth DNSSEC loop-detect inotify dumpfile
+Dec 22 15:48:15 multisite-lab dnsmasq[4399]: warning: no upstream servers configured
+Dec 22 15:48:15 multisite-lab dnsmasq-dhcp[4399]: DHCP, IP range 10.10.99.100 -- 10.10.99.199, lease time 1h
+Dec 22 15:48:15 multisite-lab dnsmasq-dhcp[4399]: DHCP, IP range 10.10.30.100 -- 10.10.30.199, lease time 1h
+Dec 22 15:48:15 multisite-lab dnsmasq-dhcp[4399]: DHCP, IP range 10.10.20.100 -- 10.10.20.199, lease time 1h
+Dec 22 15:48:15 multisite-lab dnsmasq-dhcp[4399]: DHCP, IP range 10.10.10.100 -- 10.10.10.199, lease time 1h
+Dec 22 15:48:15 multisite-lab dnsmasq-dhcp[4399]: DHCP, sockets bound exclusively to interface data
+Dec 22 15:48:15 multisite-lab dnsmasq[4399]: using only locally-known addresses for lab.local
+Dec 22 15:48:15 multisite-lab dnsmasq[4399]: cleared cache

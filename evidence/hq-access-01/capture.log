@@ -1,0 +1,10 @@
++ date -u
+Tue Dec 22 03:42:59 PM UTC 2026
++ ip netns exec HQ-MON1 timeout 12 tcpdump -nn -e -i mirror -c 2 'icmp or (vlan and icmp)'
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on mirror, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:43:00.229487 6e:7a:e5:d4:5a:dd > da:a9:8c:7b:ce:d5, ethertype 802.1Q (0x8100), length 102: vlan 20, p 0, ethertype IPv4 (0x0800), 10.10.10.1 > 10.10.20.10: ICMP echo request, id 3012, seq 1, length 64
+15:43:00.229506 da:a9:8c:7b:ce:d5 > 6e:7a:e5:d4:5a:dd, ethertype 802.1Q (0x8100), length 102: vlan 20, p 0, ethertype IPv4 (0x0800), 10.10.20.10 > 10.10.10.1: ICMP echo reply, id 3012, seq 1, length 64
+2 packets captured
+2 packets received by filter
+0 packets dropped by kernel

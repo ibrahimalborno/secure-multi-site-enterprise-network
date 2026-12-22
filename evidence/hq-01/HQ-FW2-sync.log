@@ -1,0 +1,27 @@
++ date -u
+Tue Dec 22 03:08:23 PM UTC 2026
++ ip netns exec HQ-FW2 conntrackd -C /run/HQ-FW2/ct.conf -s
+cache internal:
+current active connections:	           0
+connections created:		           0	failed:	           0
+connections updated:		           0	failed:	           0
+connections destroyed:		           0	failed:	           0
+
+external inject:
+connections created:		           0	failed:	           0
+connections updated:		           0	failed:	           0
+connections destroyed:		           0	failed:	           0
+
+traffic processed:
+                   0 Bytes                         0 Pckts
+
+UDP traffic (active device=sync):
+                 256 Bytes sent                  248 Bytes recv
+                  16 Pckts sent                   16 Pckts recv
+                   0 Error send                    0 Error recv
+
+message tracking:
+                   0 Malformed msgs                    0 Lost msgs
+
++ echo exit=0
+exit=0

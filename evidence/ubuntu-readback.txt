@@ -1,0 +1,11 @@
+{
+  "name": "Ubuntu Server 24.04 - lab base",
+  "compute_id": "local",
+  "hda_disk_image": "noble-server-cloudimg-amd64.img",
+  "ram": 2048,
+  "cpus": 2,
+  "linked_clone": true,
+  "adapters": 2,
+  "options": "-nographic",
+  "template_id": "a2e577bb-2b9a-4720-89fd-8d225d13a565"
+}

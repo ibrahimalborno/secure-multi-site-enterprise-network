@@ -1,0 +1,39 @@
+Tue Dec 22 02:58:12 PM UTC 2026
+multisite-lab
+uid=1000(brahim) gid=1000(brahim) groups=1000(brahim),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),101(lxd)
+/dev/sda2
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       393Mi       3.4Gi       980Ki       291Mi       3.4Gi
+Swap:          3.8Gi          0B       3.8Gi
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s3           UP             10.0.2.15/24 metric 100 fd17:625c:f037:2:a00:27ff:fe8b:5335/64 fe80::a00:27ff:fe8b:5335/64 
+frr:
+  Installed: (none)
+  Candidate: 8.4.4-1.1ubuntu6.8
+  Version table:
+     8.4.4-1.1ubuntu6.8 500
+        500 http://us.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+     8.4.4-1.1ubuntu6 500
+        500 http://us.archive.ubuntu.com/ubuntu noble/main amd64 Packages
+keepalived:
+  Installed: (none)
+  Candidate: 1:2.2.8-1build2
+  Version table:
+     1:2.2.8-1build2 500
+        500 http://us.archive.ubuntu.com/ubuntu noble/main amd64 Packages
+strongswan:
+  Installed: (none)
+  Candidate: 5.9.13-2ubuntu4.24.04.5
+  Version table:
+     5.9.13-2ubuntu4.24.04.5 500
+        500 http://us.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+        500 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+     5.9.13-2ubuntu4 500
+        500 http://us.archive.ubuntu.com/ubuntu noble/main amd64 Packages
+conntrackd:
+  Installed: (none)
+  Candidate: 1:1.4.8-1ubuntu1
+  Version table:
+     1:1.4.8-1ubuntu1 500
+        500 http://us.archive.ubuntu.com/ubuntu noble/universe amd64 Packages

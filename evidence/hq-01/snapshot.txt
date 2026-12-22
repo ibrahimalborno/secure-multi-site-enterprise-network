@@ -1,0 +1,6 @@
+SnapshotName="HQ-core-before-resize"
+SnapshotUUID="b7f25795-352c-4cd2-a80b-e25809bd4546"
+SnapshotDescription="Stage 1 core with restore service enabled, 4 GiB 2 CPUs"
+CurrentSnapshotName="HQ-core-before-resize"
+CurrentSnapshotUUID="b7f25795-352c-4cd2-a80b-e25809bd4546"
+CurrentSnapshotNode="SnapshotName"

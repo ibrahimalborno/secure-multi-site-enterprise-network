@@ -1,0 +1,8 @@
++ date -u
+Tue Dec 22 03:48:33 PM UTC 2026
++ ip netns exec probe30 timeout 15 udhcpc -i data -n -q -t 3 -T 3 -s /bin/true
+udhcpc: started, v1.36.1
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.10.30.167, server 10.10.20.10
+udhcpc: lease of 10.10.30.167 obtained from 10.10.20.10, lease time 3600

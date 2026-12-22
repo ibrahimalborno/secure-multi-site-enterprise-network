@@ -1,0 +1,182 @@
++ date -u
+Tue Dec 22 03:42:48 PM UTC 2026
++ bash hq-access.sh
++ core=HQ-CORE1
++ for n in HQ-ACC1 HQ-ACC2 HQ-WEB1 HQ-MAIL1 HQ-DC1 HQ-FILE1 HQ-MON1
++ ip netns add HQ-ACC1
++ ip -n HQ-ACC1 link set lo up
++ for n in HQ-ACC1 HQ-ACC2 HQ-WEB1 HQ-MAIL1 HQ-DC1 HQ-FILE1 HQ-MON1
++ ip netns add HQ-ACC2
++ ip -n HQ-ACC2 link set lo up
++ for n in HQ-ACC1 HQ-ACC2 HQ-WEB1 HQ-MAIL1 HQ-DC1 HQ-FILE1 HQ-MON1
++ ip netns add HQ-WEB1
++ ip -n HQ-WEB1 link set lo up
++ for n in HQ-ACC1 HQ-ACC2 HQ-WEB1 HQ-MAIL1 HQ-DC1 HQ-FILE1 HQ-MON1
++ ip netns add HQ-MAIL1
++ ip -n HQ-MAIL1 link set lo up
++ for n in HQ-ACC1 HQ-ACC2 HQ-WEB1 HQ-MAIL1 HQ-DC1 HQ-FILE1 HQ-MON1
++ ip netns add HQ-DC1
++ ip -n HQ-DC1 link set lo up
++ for n in HQ-ACC1 HQ-ACC2 HQ-WEB1 HQ-MAIL1 HQ-DC1 HQ-FILE1 HQ-MON1
++ ip netns add HQ-FILE1
++ ip -n HQ-FILE1 link set lo up
++ for n in HQ-ACC1 HQ-ACC2 HQ-WEB1 HQ-MAIL1 HQ-DC1 HQ-FILE1 HQ-MON1
++ ip netns add HQ-MON1
++ ip -n HQ-MON1 link set lo up
++ for i in 1 2
++ a=HQ-ACC1
++ wire HQ-CORE1 acc1 HQ-ACC1 trunk
++ ip link add acc1 netns HQ-CORE1 type veth peer name trunk netns HQ-ACC1
++ ip -n HQ-CORE1 link set acc1 up
++ ip -n HQ-ACC1 link set trunk up
++ vlans='10 20 30 99'
++ '[' 1 = 2 ']'
++ for v in $vlans
++ ip -n HQ-ACC1 link add br10 type bridge
++ ip -n HQ-ACC1 link set br10 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-CORE1
++ dev=acc1
++ ip -n HQ-CORE1 link add link acc1 name acc1.10 type vlan id 10
++ ip -n HQ-CORE1 link set acc1.10 master br10
++ ip -n HQ-CORE1 link set acc1.10 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-ACC1
++ dev=trunk
++ ip -n HQ-ACC1 link add link trunk name trunk.10 type vlan id 10
++ ip -n HQ-ACC1 link set trunk.10 master br10
++ ip -n HQ-ACC1 link set trunk.10 up
++ for v in $vlans
++ ip -n HQ-ACC1 link add br20 type bridge
++ ip -n HQ-ACC1 link set br20 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-CORE1
++ dev=acc1
++ ip -n HQ-CORE1 link add link acc1 name acc1.20 type vlan id 20
++ ip -n HQ-CORE1 link set acc1.20 master br20
++ ip -n HQ-CORE1 link set acc1.20 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-ACC1
++ dev=trunk
++ ip -n HQ-ACC1 link add link trunk name trunk.20 type vlan id 20
++ ip -n HQ-ACC1 link set trunk.20 master br20
++ ip -n HQ-ACC1 link set trunk.20 up
++ for v in $vlans
++ ip -n HQ-ACC1 link add br30 type bridge
++ ip -n HQ-ACC1 link set br30 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-CORE1
++ dev=acc1
++ ip -n HQ-CORE1 link add link acc1 name acc1.30 type vlan id 30
++ ip -n HQ-CORE1 link set acc1.30 master br30
++ ip -n HQ-CORE1 link set acc1.30 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-ACC1
++ dev=trunk
++ ip -n HQ-ACC1 link add link trunk name trunk.30 type vlan id 30
++ ip -n HQ-ACC1 link set trunk.30 master br30
++ ip -n HQ-ACC1 link set trunk.30 up
++ for v in $vlans
++ ip -n HQ-ACC1 link add br99 type bridge
++ ip -n HQ-ACC1 link set br99 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-CORE1
++ dev=acc1
++ ip -n HQ-CORE1 link add link acc1 name acc1.99 type vlan id 99
++ ip -n HQ-CORE1 link set acc1.99 master br99
++ ip -n HQ-CORE1 link set acc1.99 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-ACC1
++ dev=trunk
++ ip -n HQ-ACC1 link add link trunk name trunk.99 type vlan id 99
++ ip -n HQ-ACC1 link set trunk.99 master br99
++ ip -n HQ-ACC1 link set trunk.99 up
++ for i in 1 2
++ a=HQ-ACC2
++ wire HQ-CORE1 acc2 HQ-ACC2 trunk
++ ip link add acc2 netns HQ-CORE1 type veth peer name trunk netns HQ-ACC2
++ ip -n HQ-CORE1 link set acc2 up
++ ip -n HQ-ACC2 link set trunk up
++ vlans='10 20 30 99'
++ '[' 2 = 2 ']'
++ vlans='50 30'
++ for v in $vlans
++ ip -n HQ-ACC2 link add br50 type bridge
++ ip -n HQ-ACC2 link set br50 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-CORE1
++ dev=acc2
++ ip -n HQ-CORE1 link add link acc2 name acc2.50 type vlan id 50
++ ip -n HQ-CORE1 link set acc2.50 master br50
++ ip -n HQ-CORE1 link set acc2.50 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-ACC2
++ dev=trunk
++ ip -n HQ-ACC2 link add link trunk name trunk.50 type vlan id 50
++ ip -n HQ-ACC2 link set trunk.50 master br50
++ ip -n HQ-ACC2 link set trunk.50 up
++ for v in $vlans
++ ip -n HQ-ACC2 link add br30 type bridge
++ ip -n HQ-ACC2 link set br30 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-CORE1
++ dev=acc2
++ ip -n HQ-CORE1 link add link acc2 name acc2.30 type vlan id 30
++ ip -n HQ-CORE1 link set acc2.30 master br30
++ ip -n HQ-CORE1 link set acc2.30 up
++ for p in "$core:acc$i" "$a:trunk"
++ n=HQ-ACC2
++ dev=trunk
++ ip -n HQ-ACC2 link add link trunk name trunk.30 type vlan id 30
++ ip -n HQ-ACC2 link set trunk.30 master br30
++ ip -n HQ-ACC2 link set trunk.30 up
++ host HQ-ACC1 port1 HQ-DC1 20 10
++ wire HQ-ACC1 port1 HQ-DC1 data
++ ip link add port1 netns HQ-ACC1 type veth peer name data netns HQ-DC1
++ ip -n HQ-ACC1 link set port1 up
++ ip -n HQ-DC1 link set data up
++ ip -n HQ-ACC1 link set port1 master br20
++ ip -n HQ-DC1 addr add 10.10.20.10/24 dev data
++ ip -n HQ-DC1 route add default via 10.10.20.1
++ host HQ-ACC1 port2 HQ-FILE1 20 20
++ wire HQ-ACC1 port2 HQ-FILE1 data
++ ip link add port2 netns HQ-ACC1 type veth peer name data netns HQ-FILE1
++ ip -n HQ-ACC1 link set port2 up
++ ip -n HQ-FILE1 link set data up
++ ip -n HQ-ACC1 link set port2 master br20
++ ip -n HQ-FILE1 addr add 10.10.20.20/24 dev data
++ ip -n HQ-FILE1 route add default via 10.10.20.1
++ host HQ-ACC1 port3 HQ-MON1 20 30
++ wire HQ-ACC1 port3 HQ-MON1 data
++ ip link add port3 netns HQ-ACC1 type veth peer name data netns HQ-MON1
++ ip -n HQ-ACC1 link set port3 up
++ ip -n HQ-MON1 link set data up
++ ip -n HQ-ACC1 link set port3 master br20
++ ip -n HQ-MON1 addr add 10.10.20.30/24 dev data
++ ip -n HQ-MON1 route add default via 10.10.20.1
++ host HQ-ACC2 port1 HQ-WEB1 50 10
++ wire HQ-ACC2 port1 HQ-WEB1 data
++ ip link add port1 netns HQ-ACC2 type veth peer name data netns HQ-WEB1
++ ip -n HQ-ACC2 link set port1 up
++ ip -n HQ-WEB1 link set data up
++ ip -n HQ-ACC2 link set port1 master br50
++ ip -n HQ-WEB1 addr add 10.10.50.10/24 dev data
++ ip -n HQ-WEB1 route add default via 10.10.50.1
++ host HQ-ACC2 port2 HQ-MAIL1 50 20
++ wire HQ-ACC2 port2 HQ-MAIL1 data
++ ip link add port2 netns HQ-ACC2 type veth peer name data netns HQ-MAIL1
++ ip -n HQ-ACC2 link set port2 up
++ ip -n HQ-MAIL1 link set data up
++ ip -n HQ-ACC2 link set port2 master br50
++ ip -n HQ-MAIL1 addr add 10.10.50.20/24 dev data
++ ip -n HQ-MAIL1 route add default via 10.10.50.1
++ wire HQ-ACC1 port7 HQ-MON1 mirror
++ ip link add port7 netns HQ-ACC1 type veth peer name mirror netns HQ-MON1
++ ip -n HQ-ACC1 link set port7 up
++ ip -n HQ-MON1 link set mirror up
++ ip -n HQ-MON1 link set mirror promisc on
++ ip netns exec HQ-ACC1 tc qdisc add dev trunk clsact
++ for dir in ingress egress
++ ip netns exec HQ-ACC1 tc filter add dev trunk ingress matchall action mirred egress mirror dev port7
++ for dir in ingress egress
++ ip netns exec HQ-ACC1 tc filter add dev trunk egress matchall action mirred egress mirror dev port7

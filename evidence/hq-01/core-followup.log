@@ -1,0 +1,86 @@
++ date -u
+Tue Dec 22 03:08:46 PM UTC 2026
++ ip netns exec HQ-R1 vtysh -N HQ-R1 -c 'show ip route ospf'
+% Can't open configuration file /etc/frr/HQ-R1/vtysh.conf due to 'No such file or directory'.
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+O>* 10.10.10.0/24 [110/11] via 10.255.1.2, core, weight 1, 00:00:25
+O>* 10.10.20.0/24 [110/11] via 10.255.1.2, core, weight 1, 00:00:25
+O>* 10.10.30.0/24 [110/11] via 10.255.1.2, core, weight 1, 00:00:25
+O>* 10.10.40.0/24 [110/20] via 10.255.1.2, core, weight 1, 00:00:25
+O>* 10.10.50.0/24 [110/20] via 10.255.1.2, core, weight 1, 00:00:24
+O>* 10.10.99.0/24 [110/11] via 10.255.1.2, core, weight 1, 00:00:25
+O   10.255.1.0/30 [110/10] is directly connected, core, weight 1, 00:00:40
++ ip -n HQ-R1 route
+10.10.10.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.20.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.30.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.40.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.50.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.99.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.255.1.0/30 dev core proto kernel scope link src 10.255.1.1 
++ pid=3671
++ sleep 1
++ ip netns exec HQ-FW1 python3 -c 'import socket,time
+s=socket.socket();s.bind(("10.10.40.1",18080));s.listen(1);s.settimeout(8);c,a=s.accept();time.sleep(6)'
++ sleep 2
++ ip netns exec HQ-CORE1 python3 -c 'import socket,time
+s=socket.create_connection(("10.10.40.1",18080),3);time.sleep(4)'
++ for n in HQ-FW1 HQ-FW2
++ ip netns exec HQ-FW1 conntrackd -C /run/HQ-FW1/ct.conf -i
+tcp      6 ESTABLISHED src=10.10.40.2 dst=10.10.40.1 sport=52964 dport=18080 src=10.10.40.1 dst=10.10.40.2 sport=18080 dport=52964 [ASSURED] [active since 2s]
++ ip netns exec HQ-FW1 conntrackd -C /run/HQ-FW1/ct.conf -s
+cache internal:
+current active connections:	           1
+connections created:		           1	failed:	           0
+connections updated:		           2	failed:	           0
+connections destroyed:		           0	failed:	           0
+
+external inject:
+connections created:		           0	failed:	           0
+connections updated:		           0	failed:	           0
+connections destroyed:		           0	failed:	           0
+
+traffic processed:
+                   0 Bytes                         0 Pckts
+
+UDP traffic (active device=sync):
+                 800 Bytes sent                  680 Bytes recv
+                  45 Pckts sent                   43 Pckts recv
+                   0 Error send                    0 Error recv
+
+message tracking:
+                   0 Malformed msgs                    0 Lost msgs
+
++ for n in HQ-FW1 HQ-FW2
++ ip netns exec HQ-FW2 conntrackd -C /run/HQ-FW2/ct.conf -i
++ ip netns exec HQ-FW2 conntrackd -C /run/HQ-FW2/ct.conf -s
+cache internal:
+current active connections:	           0
+connections created:		           0	failed:	           0
+connections updated:		           0	failed:	           0
+connections destroyed:		           0	failed:	           0
+
+external inject:
+connections created:		           0	failed:	           0
+connections updated:		           2	failed:	           0
+connections destroyed:		           0	failed:	           0
+
+traffic processed:
+                   0 Bytes                         0 Pckts
+
+UDP traffic (active device=sync):
+                 680 Bytes sent                  800 Bytes recv
+                  43 Pckts sent                   45 Pckts recv
+                   0 Error send                    0 Error recv
+
+message tracking:
+                   0 Malformed msgs                    0 Lost msgs
+
++ wait 3671
+0

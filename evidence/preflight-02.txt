@@ -1,0 +1,17 @@
+GET http://127.0.0.1:3080/v2/templates
+Installed templates: 8
+ATM switch | atm_switch | aaa764e2-b383-300f-8a0e-3493bbfdb7d2
+Cloud | cloud | 39e257dc-8412-3174-b6b3-0ee3ed6a43e9
+Ethernet hub | ethernet_hub | b4503ea9-d6b6-3695-9fe4-1db3b39290b0
+Ethernet switch | ethernet_switch | 1966b864-93e7-32d5-965f-001384eec461
+Frame Relay switch | frame_relay_switch | dd0f6f3a-ba58-3249-81cb-a1dd88407a47
+NAT | nat | df8f4ea9-33b7-3e96-86a2-c39bc9bb649c
+Ubuntu Server 24.04 - lab base | qemu | a2e577bb-2b9a-4720-89fd-8d225d13a565
+VPCS | vpcs | 19021f99-e36f-394d-b4a1-8aaa902ab9cc
+router : MISSING (no match)
+layer3 : MISSING (no match)
+layer2 : MISSING (no match)
+firewall : MISSING (no match)
+host : VPCS
+server : Ubuntu Server 24.04 - lab base
+Pattern matches are candidates only. A build requires unique exact names.

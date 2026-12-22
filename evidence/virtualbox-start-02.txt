@@ -1,0 +1,5 @@
+memory=4096
+cpus=2
+VMState="running"
+graphicscontroller="vboxsvga"
+Forwarding(0)="guestssh,tcp,127.0.0.1,22222,,22"

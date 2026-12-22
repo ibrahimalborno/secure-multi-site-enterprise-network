@@ -1,0 +1,12 @@
+memory=4096
+cpus=4
+boot1="disk"
+boot2="dvd"
+boot3="none"
+boot4="none"
+VMState="running"
+"SATA-0-0"="C:\\Users\\ibrah\\VirtualBox VMs\\Multisite-Ubuntu-Lab\\lab.vdi"
+"SATA-1-0"="C:\\Files\\Installers\\ubuntu-24.04.5-live-server-amd64.iso"
+"SATA-2-0"="C:\\Users\\ibrah\\VirtualBox VMs\\Multisite-Ubuntu-Lab\\seed.iso"
+nic1="nat"
+Forwarding(0)="guestssh,tcp,127.0.0.1,22222,,22"

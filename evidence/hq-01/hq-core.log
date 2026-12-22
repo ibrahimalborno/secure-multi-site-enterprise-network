@@ -1,0 +1,161 @@
++ r=HQ-R1
++ c=HQ-CORE1
++ for n in $r $c HQ-FW1 HQ-FW2
++ ip netns add HQ-R1
++ ip -n HQ-R1 link set lo up
++ ip netns exec HQ-R1 sysctl -qw net.ipv4.ip_forward=1
++ for n in $r $c HQ-FW1 HQ-FW2
++ ip netns add HQ-CORE1
++ ip -n HQ-CORE1 link set lo up
++ ip netns exec HQ-CORE1 sysctl -qw net.ipv4.ip_forward=1
++ for n in $r $c HQ-FW1 HQ-FW2
++ ip netns add HQ-FW1
++ ip -n HQ-FW1 link set lo up
++ ip netns exec HQ-FW1 sysctl -qw net.ipv4.ip_forward=1
++ for n in $r $c HQ-FW1 HQ-FW2
++ ip netns add HQ-FW2
++ ip -n HQ-FW2 link set lo up
++ ip netns exec HQ-FW2 sysctl -qw net.ipv4.ip_forward=1
++ wire HQ-R1 core HQ-CORE1 edge
++ ip link add core netns HQ-R1 type veth peer name edge netns HQ-CORE1
++ ip -n HQ-R1 link set core up
++ ip -n HQ-CORE1 link set edge up
++ ip -n HQ-R1 addr add 10.255.1.1/30 dev core
++ ip -n HQ-CORE1 addr add 10.255.1.2/30 dev edge
++ for v in 10 20 30 40 50 99
++ ip -n HQ-CORE1 link add br10 type bridge
++ ip -n HQ-CORE1 link set br10 up
++ '[' 10 '!=' 50 ']'
++ g=1
++ '[' 10 = 40 ']'
++ ip -n HQ-CORE1 addr add 10.10.10.1/24 dev br10
++ for v in 10 20 30 40 50 99
++ ip -n HQ-CORE1 link add br20 type bridge
++ ip -n HQ-CORE1 link set br20 up
++ '[' 20 '!=' 50 ']'
++ g=1
++ '[' 20 = 40 ']'
++ ip -n HQ-CORE1 addr add 10.10.20.1/24 dev br20
++ for v in 10 20 30 40 50 99
++ ip -n HQ-CORE1 link add br30 type bridge
++ ip -n HQ-CORE1 link set br30 up
++ '[' 30 '!=' 50 ']'
++ g=1
++ '[' 30 = 40 ']'
++ ip -n HQ-CORE1 addr add 10.10.30.1/24 dev br30
++ for v in 10 20 30 40 50 99
++ ip -n HQ-CORE1 link add br40 type bridge
++ ip -n HQ-CORE1 link set br40 up
++ '[' 40 '!=' 50 ']'
++ g=1
++ '[' 40 = 40 ']'
++ g=2
++ ip -n HQ-CORE1 addr add 10.10.40.2/24 dev br40
++ for v in 10 20 30 40 50 99
++ ip -n HQ-CORE1 link add br50 type bridge
++ ip -n HQ-CORE1 link set br50 up
++ '[' 50 '!=' 50 ']'
++ for v in 10 20 30 40 50 99
++ ip -n HQ-CORE1 link add br99 type bridge
++ ip -n HQ-CORE1 link set br99 up
++ '[' 99 '!=' 50 ']'
++ g=1
++ '[' 99 = 40 ']'
++ ip -n HQ-CORE1 addr add 10.10.99.1/24 dev br99
++ wire HQ-FW1 sync HQ-FW2 sync
++ ip link add sync netns HQ-FW1 type veth peer name sync netns HQ-FW2
++ ip -n HQ-FW1 link set sync up
++ ip -n HQ-FW2 link set sync up
++ for i in 1 2
++ n=HQ-FW1
++ wire HQ-CORE1 in1 HQ-FW1 inside
++ ip link add in1 netns HQ-CORE1 type veth peer name inside netns HQ-FW1
++ ip -n HQ-CORE1 link set in1 up
++ ip -n HQ-FW1 link set inside up
++ wire HQ-CORE1 dmz1 HQ-FW1 dmz
++ ip link add dmz1 netns HQ-CORE1 type veth peer name dmz netns HQ-FW1
++ ip -n HQ-CORE1 link set dmz1 up
++ ip -n HQ-FW1 link set dmz up
++ ip -n HQ-CORE1 link set in1 master br40
++ ip -n HQ-CORE1 link set dmz1 master br50
++ ip -n HQ-FW1 addr add 10.10.40.3/24 dev inside
++ ip -n HQ-FW1 addr add 10.10.50.2/24 dev dmz
++ ip -n HQ-FW1 addr add 10.255.1.5/30 dev sync
++ ip -n HQ-FW1 route add default via 10.10.40.2
++ ip netns exec HQ-FW1 nft -f -
++ for i in 1 2
++ n=HQ-FW2
++ wire HQ-CORE1 in2 HQ-FW2 inside
++ ip link add in2 netns HQ-CORE1 type veth peer name inside netns HQ-FW2
++ ip -n HQ-CORE1 link set in2 up
++ ip -n HQ-FW2 link set inside up
++ wire HQ-CORE1 dmz2 HQ-FW2 dmz
++ ip link add dmz2 netns HQ-CORE1 type veth peer name dmz netns HQ-FW2
++ ip -n HQ-CORE1 link set dmz2 up
++ ip -n HQ-FW2 link set dmz up
++ ip -n HQ-CORE1 link set in2 master br40
++ ip -n HQ-CORE1 link set dmz2 master br50
++ ip -n HQ-FW2 addr add 10.10.40.4/24 dev inside
++ ip -n HQ-FW2 addr add 10.10.50.3/24 dev dmz
++ ip -n HQ-FW2 addr add 10.255.1.6/30 dev sync
++ ip -n HQ-FW2 route add default via 10.10.40.2
++ ip netns exec HQ-FW2 nft -f -
++ ip -n HQ-CORE1 route add 10.10.50.0/24 via 10.10.40.1
++ for n in $r $c
++ d=/etc/frr/HQ-R1
++ install -d -o frr -g frr /run/frr/HQ-R1 /etc/frr/HQ-R1
++ touch /etc/frr/HQ-R1/zebra.conf
++ id=1.1.1.1
++ iface=core
++ '[' HQ-R1 = HQ-CORE1 ']'
++ cat
++ '[' HQ-R1 = HQ-CORE1 ']'
++ for daemon in zebra ospfd
++ ip netns exec HQ-R1 /usr/lib/frr/zebra -N HQ-R1 -d -f /etc/frr/HQ-R1/zebra.conf
+2026/12/22 15:08:06 ZEBRA: [NNACN-54BDA][EC 4043309110] Disabling MPLS support (no kernel support)
++ for daemon in zebra ospfd
++ ip netns exec HQ-R1 /usr/lib/frr/ospfd -N HQ-R1 -d -f /etc/frr/HQ-R1/ospfd.conf
++ for n in $r $c
++ d=/etc/frr/HQ-CORE1
++ install -d -o frr -g frr /run/frr/HQ-CORE1 /etc/frr/HQ-CORE1
++ touch /etc/frr/HQ-CORE1/zebra.conf
++ id=1.1.1.1
++ iface=core
++ '[' HQ-CORE1 = HQ-CORE1 ']'
++ id=4.4.4.4
++ iface=edge
++ cat
++ '[' HQ-CORE1 = HQ-CORE1 ']'
++ echo ' redistribute kernel'
++ for v in 10 20 30 40 99
++ echo ' network 10.10.10.0/24 area 0'
++ for v in 10 20 30 40 99
++ echo ' network 10.10.20.0/24 area 0'
++ for v in 10 20 30 40 99
++ echo ' network 10.10.30.0/24 area 0'
++ for v in 10 20 30 40 99
++ echo ' network 10.10.40.0/24 area 0'
++ for v in 10 20 30 40 99
++ echo ' network 10.10.99.0/24 area 0'
++ for daemon in zebra ospfd
++ ip netns exec HQ-CORE1 /usr/lib/frr/zebra -N HQ-CORE1 -d -f /etc/frr/HQ-CORE1/zebra.conf
+2026/12/22 15:08:06 ZEBRA: [NNACN-54BDA][EC 4043309110] Disabling MPLS support (no kernel support)
++ for daemon in zebra ospfd
++ ip netns exec HQ-CORE1 /usr/lib/frr/ospfd -N HQ-CORE1 -d -f /etc/frr/HQ-CORE1/ospfd.conf
++ for i in 1 2
++ n=HQ-FW1
++ d=/run/HQ-FW1
++ mkdir /run/HQ-FW1
++ cat
++ ip netns exec HQ-FW1 keepalived -P -p /run/HQ-FW1/main.pid -r /run/HQ-FW1/vrrp.pid -f /run/HQ-FW1/keep.conf
++ cat
++ ip netns exec HQ-FW1 conntrackd -C /run/HQ-FW1/ct.conf -d
++ for i in 1 2
++ n=HQ-FW2
++ d=/run/HQ-FW2
++ mkdir /run/HQ-FW2
++ cat
++ ip netns exec HQ-FW2 keepalived -P -p /run/HQ-FW2/main.pid -r /run/HQ-FW2/vrrp.pid -f /run/HQ-FW2/keep.conf
++ cat
++ ip netns exec HQ-FW2 conntrackd -C /run/HQ-FW2/ct.conf -d
+0

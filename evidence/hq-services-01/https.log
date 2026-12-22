@@ -1,0 +1,4 @@
++ date -u
+Tue Dec 22 03:48:22 PM UTC 2026
++ ip netns exec HQ-FILE1 curl --noproxy '*' --connect-timeout 4 --max-time 8 --cacert web.crt --resolve web.lab.local:443:10.10.50.10 -sS -o /dev/null -w '%{http_code}\n' https://web.lab.local/
+200

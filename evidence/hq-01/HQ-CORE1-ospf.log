@@ -1,0 +1,23 @@
++ date -u
+Tue Dec 22 03:08:20 PM UTC 2026
++ ip netns exec HQ-CORE1 vtysh -N HQ-CORE1 -c 'show ip ospf neighbor' -c 'show ip route ospf'
+% Can't open configuration file /etc/frr/HQ-CORE1/vtysh.conf due to 'No such file or directory'.
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+1.1.1.1           1 Full/-          4.834s            35.163s 10.255.1.1      edge:10.255.1.2                      1     0     0
+
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, E - EIGRP, N - NHRP,
+       T - Table, v - VNC, V - VNC-Direct, A - Babel, F - PBR,
+       f - OpenFabric,
+       > - selected route, * - FIB route, q - queued, r - rejected, b - backup
+       t - trapped, o - offload failure
+
+O   10.10.10.0/24 [110/1] is directly connected, br10, weight 1, 00:00:14
+O   10.10.20.0/24 [110/1] is directly connected, br20, weight 1, 00:00:14
+O   10.10.30.0/24 [110/1] is directly connected, br30, weight 1, 00:00:14
+O   10.10.40.0/24 [110/10] is directly connected, br40, weight 1, 00:00:14
+O   10.10.99.0/24 [110/1] is directly connected, br99, weight 1, 00:00:14
+O   10.255.1.0/30 [110/10] is directly connected, edge, weight 1, 00:00:14
++ echo exit=0
+exit=0

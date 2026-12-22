@@ -1,0 +1,18 @@
++ date -u
+Tue Dec 22 03:48:22 PM UTC 2026
++ systemctl status --no-pager lab-sensor
+● lab-sensor.service - /usr/bin/suricata -c /etc/suricata/suricata.yaml --pcap=mirror --runmode=single -S /run/multisite-services/mirror.rules -l /run/multisite-services/sensor
+     Loaded: loaded (/run/systemd/transient/lab-sensor.service; transient)
+  Transient: yes
+     Active: active (running) since Tue 2026-12-22 15:48:16 UTC; 6s ago
+   Main PID: 4412 (Suricata-Main)
+      Tasks: 7 (limit: 11835)
+     Memory: 38.7M (peak: 39.5M)
+        CPU: 209ms
+     CGroup: /system.slice/lab-sensor.service
+             └─4412 /usr/bin/suricata -c /etc/suricata/suricata.yaml --pcap=mirror --runmode=single -S /run/multisite-services/mirror.rules -l /run/multisite-services/sensor
+
+Dec 22 15:48:16 multisite-lab systemd[1]: Starting lab-sensor.service - /usr/bin/suricata -c /etc/suricata/suricata.yaml --pcap=mirror --runmode=single -S /run/multisite-services/mirror.rules -l /run/multisite-services/sensor...
+Dec 22 15:48:16 multisite-lab systemd[1]: Started lab-sensor.service - /usr/bin/suricata -c /etc/suricata/suricata.yaml --pcap=mirror --runmode=single -S /run/multisite-services/mirror.rules -l /run/multisite-services/sensor.
+Dec 22 15:48:16 multisite-lab suricata[4412]: i: suricata: This is Suricata version 7.0.3 RELEASE running in SYSTEM mode
+Dec 22 15:48:16 multisite-lab suricata[4412]: i: threads: Threads created -> W: 1 FM: 1 FR: 1   Engine started.

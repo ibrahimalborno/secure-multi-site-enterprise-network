@@ -1,0 +1,6 @@
+memory=10240
+cpus=6
+VMState="running"
+"SATA-0-0"="C:\\Users\\ibrah\\VirtualBox VMs\\Multisite-Ubuntu-Lab\\Snapshots\\{72f92531-1158-43b3-82a2-db0cbcdc5d06}.vdi"
+"SATA-1-0"="emptydrive"
+"SATA-2-0"="emptydrive"

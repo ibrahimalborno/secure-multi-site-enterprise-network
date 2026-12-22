@@ -1,0 +1,13 @@
++ date -u
+Tue Dec 22 03:08:23 PM UTC 2026
++ ip netns exec HQ-FW1 ping -c 3 10.255.1.6
+PING 10.255.1.6 (10.255.1.6) 56(84) bytes of data.
+64 bytes from 10.255.1.6: icmp_seq=1 ttl=64 time=0.087 ms
+64 bytes from 10.255.1.6: icmp_seq=2 ttl=64 time=0.039 ms
+64 bytes from 10.255.1.6: icmp_seq=3 ttl=64 time=0.071 ms
+
+--- 10.255.1.6 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2067ms
+rtt min/avg/max/mdev = 0.039/0.065/0.087/0.019 ms
++ echo exit=0
+exit=0
