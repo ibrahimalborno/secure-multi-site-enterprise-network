@@ -31,6 +31,7 @@ async function openReader(title, note, path, fallback, typed) {
   $('reader-note').textContent = note;
   $('reader-text').textContent = path ? 'Loading.' : fallback;
   $('reader').showModal();
+  $('reader-text').scrollTop = 0;
   if (!path) return;
   const text = await readText(path).catch(() => fallback);
   if ($('reader-title').textContent !== title) return;

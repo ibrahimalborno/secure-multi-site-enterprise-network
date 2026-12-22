@@ -138,11 +138,14 @@ select{display:block;width:100%;margin-top:6px;padding:12px;border:0;border-radi
 footer{display:flex;flex-wrap:wrap;gap:14px 30px;padding:34px var(--edge);background:var(--blue);color:#fff}
 footer b{margin-right:auto}
 
-dialog{margin:auto;width:min(94vw,980px);max-height:88vh;border:0;border-radius:14px;padding:clamp(20px,3vw,40px);background:var(--ink);color:var(--paper);overflow:auto}
+dialog{margin:auto;width:min(94vw,980px);max-height:88vh;border:0;border-radius:14px;padding:clamp(20px,3vw,40px);background:var(--ink);color:var(--paper);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#0d1a55cc}
 dialog h2{font-size:clamp(26px,4vw,48px);margin-bottom:14px}
 dialog p{font-size:16px;overflow-wrap:anywhere}
-dialog form{float:right}
+dialog form{order:1;align-self:flex-end;margin-top:16px}
+dialog>*{flex:none}
+dialog pre{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-color:#777 transparent}
 dialog form button{border:0;border-radius:8px;background:#fff;color:var(--ink);padding:10px 18px;font-weight:bold}
 dialog :focus-visible{outline-color:#fff}
 pre{font:14px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:20px;color:#dfe6ff}
