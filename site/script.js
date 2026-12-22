@@ -31,3 +31,11 @@ if ('IntersectionObserver' in window) {
     }
   });
 }
+
+document.querySelectorAll('[data-jump]').forEach(link => {
+  link.addEventListener('click', () => {
+    const site = document.querySelector('[data-site="' + link.dataset.jump + '"]');
+    selectSite(site);
+    site.focus({ preventScroll: true });
+  });
+});
