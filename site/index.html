@@ -9,14 +9,73 @@
 </head><body>
 <header><b><i></i>Ibrahim Alborno</b><nav aria-label="Views"><a href="#topology">Topology</a><a href="#devices">Devices</a><a href="#vpn">VPN</a><a href="#walk">Packet walk</a><a href="#checks">Verification</a><a href="#decisions">Decisions</a><a href="#replicate">Replicate</a></nav></header>
 <main>
-<div class="hero" id="dashboard">
+<div class="hero" id="dashboard"><div>
 <small>Project / Networking</small>
 <h1>Secure <mark>Multi-Site</mark> Enterprise Network</h1>
 <p id="intro">Loading the design data.</p>
 <div class="status" id="status" role="status"></div>
-<div class="tiles" id="tiles"></div>
-<p class="note">A design pass means the design is consistent on paper. A live pass means I ran the check in my lab VM and saved the output. This page shows saved results, not the network right now.</p>
-</div>
+<a class="pill" href="#topology">Explore topology ↘</a> <a class="pill light" href="#checks">Test results ↓</a>
+</div><div class="art"><svg viewBox="0 0 540 475" role="group" aria-label="Select a site to explore its IP plan">
+<circle cx="270" cy="220" r="175" fill="#dad9d2"/>
+<g fill="none" stroke="#141414" stroke-width="10" stroke-linejoin="round"><path id="route" d="M105 335V280L270 195 435 280V335"/><use href="#route" stroke="#fff" stroke-width="4" stroke-dasharray="8 7"/></g>
+<g font-size="16" fill="#141414" font-weight="bold"><text x="46" y="202">IPsec VPN</text><text x="410" y="202">IPsec VPN</text></g>
+<a href="#topology" data-slot="1"><g transform="translate(270 199)">
+<path fill="#141414" d="M-76 26 0 -13 76 26 76 41 0 80 -76 41Z"/>
+<g transform="translate(0 0)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
+<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
+<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
+<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
+<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
+<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g><g transform="translate(0 -29)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
+<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
+<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
+<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
+<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
+<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g><g transform="translate(0 -58)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
+<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
+<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
+<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
+<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
+<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g><g transform="translate(0 -87)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
+<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
+<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
+<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
+<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
+<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g>
+<g transform="translate(0 -160)"><rect x="-40" y="-18" width="80" height="36" rx="18" fill="#3155e7" stroke="#141414" stroke-width="2.6"/><text text-anchor="middle" y="7" font-size="20" font-weight="bold" fill="#fff"></text></g></g></a>
+<a href="#topology" data-slot="0"><g transform="translate(105 357)">
+<path fill="#141414" d="M-76 26 0 -13 76 26 76 41 0 80 -76 41Z"/>
+<g transform="translate(0 0)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
+<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
+<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
+<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
+<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
+<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g><g transform="translate(0 -29)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
+<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
+<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
+<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
+<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
+<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g>
+<g transform="translate(0 -102)"><rect x="-40" y="-18" width="80" height="36" rx="18" fill="#3155e7" stroke="#141414" stroke-width="2.6"/><text text-anchor="middle" y="7" font-size="20" font-weight="bold" fill="#fff"></text></g></g></a>
+<a href="#topology" data-slot="2"><g transform="translate(435 357)">
+<path fill="#141414" d="M-76 26 0 -13 76 26 76 41 0 80 -76 41Z"/>
+<g transform="translate(0 0)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
+<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
+<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
+<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
+<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
+<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g><g transform="translate(0 -29)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
+<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
+<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
+<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
+<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
+<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g>
+<g transform="translate(0 -102)"><rect x="-40" y="-18" width="80" height="36" rx="18" fill="#3155e7" stroke="#141414" stroke-width="2.6"/><text text-anchor="middle" y="7" font-size="20" font-weight="bold" fill="#fff"></text></g></g></a>
+<path fill="#3155e7" stroke="#141414" stroke-width="3" d="M130 54Q131 86 160 88Q131 90 130 122Q129 90 100 88Q129 86 130 54Z"/>
+<path stroke="#141414" stroke-width="6" stroke-linecap="round" d="M385 104l19 -17m-26 4 6 -21m14 46 22 -3"/>
+</svg><small>Select a site to explore ↓</small></div></div>
+<div class="summary"><div class="tiles" id="tiles"></div>
+<p class="note">A design pass means the design is consistent on paper. A live pass means I ran the check in my lab VM and saved the output. This page shows saved results, not the network right now.</p></div>
 <section id="topology"><small>Topology</small><h2>How the sites connect</h2>
 <p>Select a site to see its networks and its path back to headquarters.</p>
 <div class="board"><div class="network" id="map"></div><div id="selection" aria-live="polite"></div></div></section>

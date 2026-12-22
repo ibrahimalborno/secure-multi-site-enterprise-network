@@ -77,6 +77,13 @@ function topology(data) {
     $('selection').replaceChildren(el('div', {}, path), ...data.vlans.filter(v => v.site === site).map(v =>
       el('span', {}, `VLAN ${v.id} ${v.name}`, el('code', {}, v.subnet))));
   }
+  // The front page picture uses the same order: branch, hub, branch.
+  document.querySelectorAll('[data-slot]').forEach(link => {
+    const site = order[link.dataset.slot];
+    link.setAttribute('aria-label', `Explore ${site}`);
+    link.querySelector('text').textContent = site;
+    link.addEventListener('click', () => select(site));
+  });
   select(hub);
 }
 

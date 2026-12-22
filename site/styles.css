@@ -103,7 +103,7 @@ header>a{padding:6px 10px}
 article:first-child{background:#efeee9}
 article:before{color:white;background:var(--accent);width:fit-content;padding:5px 9px;border-radius:8px}
 nav{display:flex;flex-wrap:wrap;gap:8px 18px}
-.hero{display:block;border-top:var(--rule)}
+.summary{padding-bottom:clamp(40px,5vw,70px)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:36px 0 20px}
 .tiles div{background:#efeee9;border-radius:20px;padding:22px}
 .tiles strong{font-size:44px;margin:0 0 10px}

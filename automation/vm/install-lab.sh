@@ -63,7 +63,7 @@ fi
 systemctl daemon-reload
 systemctl enable multisite-lab multisite-check >/dev/null 2>&1
 echo '4. Starting the lab'
-systemctl start multisite-lab
+systemctl restart multisite-lab
 sleep 8
 echo '5. Checking'
 if bash "$lib/check.sh"; then
