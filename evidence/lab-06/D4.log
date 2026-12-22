@@ -1,0 +1,32 @@
+$ tcpdump -nn -l -i wan2 on BR2-R1
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on wan2, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+20:07:49.710023 ARP, Request who-has 198.51.100.6 tell 198.51.100.5, length 28
+20:07:49.710191 ARP, Reply 198.51.100.6 is-at c6:4f:ee:5e:6b:2b, length 28
+20:07:49.899974 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc141dd27,seq=0x4e), length 136
+20:07:49.900132 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xce4f4b9b,seq=0x1d), length 136
+20:07:50.221950 ARP, Request who-has 198.51.100.5 tell 198.51.100.6, length 28
+20:07:50.222087 ARP, Reply 198.51.100.5 is-at c6:81:03:fe:fc:29, length 28
+20:07:50.925820 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc141dd27,seq=0x4f), length 136
+20:07:50.925906 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xce4f4b9b,seq=0x1e), length 136
+20:07:51.950334 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc141dd27,seq=0x50), length 136
+20:07:51.950411 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xce4f4b9b,seq=0x1f), length 136
+20:07:51.973122 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc141dd27,seq=0x51), length 136
+20:07:51.973212 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xce4f4b9b,seq=0x20), length 136
+20:07:52.974410 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc141dd27,seq=0x52), length 136
+20:07:52.974495 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xce4f4b9b,seq=0x21), length 136
+20:07:53.998494 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc141dd27,seq=0x53), length 136
+20:07:53.998577 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xce4f4b9b,seq=0x22), length 136
+20:07:54.021486 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc141dd27,seq=0x54), length 136
+20:07:54.021574 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xce4f4b9b,seq=0x23), length 136
+20:07:54.701204 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xce4f4b9b,seq=0x24), length 120
+20:07:55.085797 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc141dd27,seq=0x55), length 136
+20:07:55.085881 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xce4f4b9b,seq=0x25), length 136
+20:07:55.220003 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc141dd27,seq=0x56), length 120
+20:07:56.109791 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc141dd27,seq=0x57), length 136
+20:07:56.109878 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xce4f4b9b,seq=0x26), length 136
+20:07:56.879448 IP6 fe80::c44f:eeff:fe5e:6b2b > ff02::2: ICMP6, router solicitation, length 16
+
+25 packets captured
+25 packets received by filter
+0 packets dropped by kernel

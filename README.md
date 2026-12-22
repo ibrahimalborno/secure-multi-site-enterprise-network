@@ -23,7 +23,8 @@ live demonstration website.
 ## Status
 
 Headquarters, both branch offices and both VPN tunnels run in a Linux lab
-VM. On 22 December 2026 all 39 checks passed, including a full VM restart.
+VM. On 22 December 2026 all 45 checks passed, including a full VM restart,
+a cut VPN link and a scan from the Guest network.
 The [verification plan](docs/verification-plan.md) links to the saved
 output.
 

@@ -1,0 +1,108 @@
+table inet lab {
+	counter users_drop {
+		packets 6 bytes 360
+	}
+
+	counter servers_drop {
+		packets 6 bytes 324
+	}
+
+	counter mgmt_drop {
+		packets 0 bytes 0
+	}
+
+	counter guest_drop {
+		packets 8205 bytes 361260
+	}
+
+	counter edge_drop {
+		packets 0 bytes 0
+	}
+
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iif "lo" accept
+		ct state established,related accept
+		iifname "edge" ip protocol ospf accept
+		iifname "edge" ip daddr 10.255.1.2 icmp type echo-request accept
+		iifname { "br10", "br20", "br30", "br99" } udp dport 67 accept
+		iifname "br10" ip daddr 10.10.10.1 icmp type echo-request accept
+		iifname "br20" ip daddr 10.10.20.1 icmp type echo-request accept
+		iifname "br30" ip daddr 10.10.30.1 icmp type echo-request accept
+		iifname "br30" ip daddr 10.10.30.1 tcp dport 22 accept
+		iifname "br40" ip daddr 10.10.40.2 icmp type echo-request accept
+		iifname "br99" ip daddr 10.10.99.1 icmp type echo-request accept
+		jump dropped
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname "br10" jump users
+		iifname "br20" jump servers
+		iifname "br30" jump mgmt
+		iifname "br99" jump guest
+		iifname "edge" jump edge_in
+		iifname "br40" ip saddr { 10.10.40.3, 10.10.40.4 } ip daddr 10.10.20.30 udp dport 514 accept
+		jump dropped
+	}
+
+	chain dns {
+		ip daddr 10.10.20.10 udp dport 53 accept
+		ip daddr 10.10.20.10 tcp dport 53 accept
+	}
+
+	chain hq_services {
+		jump dns
+		ip daddr 10.10.20.10 icmp type echo-request accept
+		ip daddr 10.10.20.0/24 tcp dport 443 accept
+		ip daddr 10.10.20.20 tcp dport 445 accept
+		ip daddr 10.10.50.10 tcp dport 443 accept
+		ip daddr 10.10.50.20 tcp dport 25 accept
+	}
+
+	chain internet {
+		ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } jump dropped
+		ip daddr != { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } tcp dport { 80, 443 } accept
+	}
+
+	chain users {
+		jump hq_services
+		ip daddr { 10.20.20.0/24, 10.30.20.0/24 } accept
+		jump internet
+	}
+
+	chain servers {
+		ip daddr 10.10.50.10 tcp dport 443 accept
+		ip daddr 10.10.50.20 tcp dport 25 accept
+		jump internet
+	}
+
+	chain mgmt {
+		ip daddr 10.10.20.10 icmp type echo-request accept
+		ip daddr { 10.10.40.3, 10.10.40.4 } tcp dport 443 accept
+		ip daddr { 10.20.30.1, 10.30.30.1 } tcp dport 22 accept
+	}
+
+	chain guest {
+		jump dns
+		jump internet
+	}
+
+	chain edge_in {
+		ip saddr { 10.255.0.2, 10.255.0.6, 10.255.1.1 } ip daddr 10.10.20.30 udp dport 514 accept
+		ip saddr { 10.20.10.0/24, 10.30.10.0/24 } jump hq_services
+		ip saddr { 10.20.0.0/16, 10.30.0.0/16 } jump dns
+		ip saddr { 10.20.0.0/16, 10.30.0.0/16 } ip daddr 10.10.20.10 icmp type echo-request accept
+	}
+
+	chain dropped {
+		iifname "br10" counter name "users_drop" log prefix "users-drop " group 1 drop
+		iifname "br20" counter name "servers_drop" log prefix "servers-drop " group 1 drop
+		iifname "br30" counter name "mgmt_drop" log prefix "mgmt-drop " group 1 drop
+		iifname "br99" counter name "guest_drop" log prefix "guest-drop " group 1 drop
+		iifname "edge" counter name "edge_drop" log prefix "edge-drop " group 1 drop
+		drop
+	}
+}

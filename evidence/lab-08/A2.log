@@ -1,0 +1,3 @@
+New Suricata alerts on HQ-MON1
+12/22/2026-20:48:18.339177  [**] [1:1000002:1] Guest network port scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.99.250:63534 -> 10.10.50.10:23
+12/22/2026-20:48:27.327306  [**] [1:1000002:1] Guest network port scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.99.250:63534 -> 10.10.30.1:600

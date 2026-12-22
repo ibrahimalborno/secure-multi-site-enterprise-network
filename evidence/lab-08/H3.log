@@ -1,0 +1,35 @@
+$ in_ns client10 timeout 40 udhcpc -i data -n -q -t 8 -T 3 -s /usr/local/lib/multisite/client-dhcp.sh
+Tue Dec 22 08:46:42 PM UTC 2026
+udhcpc: started, v1.36.1
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.10.10.123, server 10.10.20.10
+udhcpc: lease of 10.10.10.123 obtained from 10.10.20.10, lease time 3600
+address 10.10.10.123/24 gateway 10.10.10.1 dns 10.10.20.10
+exit=0
+$ in_ns client20 timeout 40 udhcpc -i data -n -q -t 8 -T 3 -s /usr/local/lib/multisite/client-dhcp.sh
+Tue Dec 22 08:46:45 PM UTC 2026
+udhcpc: started, v1.36.1
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.10.20.187, server 10.10.20.10
+udhcpc: lease of 10.10.20.187 obtained from 10.10.20.10, lease time 3600
+address 10.10.20.187/24 gateway 10.10.20.1 dns 10.10.20.10
+exit=0
+$ in_ns client30 timeout 40 udhcpc -i data -n -q -t 8 -T 3 -s /usr/local/lib/multisite/client-dhcp.sh
+Tue Dec 22 08:46:48 PM UTC 2026
+udhcpc: started, v1.36.1
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.10.30.180, server 10.10.20.10
+udhcpc: lease of 10.10.30.180 obtained from 10.10.20.10, lease time 3600
+address 10.10.30.180/24 gateway 10.10.30.1 dns 10.10.20.10
+exit=0
+$ in_ns client99 timeout 40 udhcpc -i data -n -q -t 8 -T 3 -s /usr/local/lib/multisite/client-dhcp.sh
+Tue Dec 22 08:46:52 PM UTC 2026
+udhcpc: started, v1.36.1
+udhcpc: broadcasting discover
+udhcpc: broadcasting discover
+udhcpc: broadcasting select for 10.10.99.135, server 10.10.20.10
+udhcpc: lease of 10.10.99.135 obtained from 10.10.20.10, lease time 3600
+address 10.10.99.135/24 gateway 10.10.99.1 dns 10.10.20.10
+exit=0

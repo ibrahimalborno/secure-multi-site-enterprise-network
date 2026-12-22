@@ -1,0 +1,14 @@
+$ ip -n HQ-FW1 -br addr
+Tue Dec 22 08:56:29 PM UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+sync@if2         UP             10.255.1.5/30 fe80::7cd0:3cff:feb6:7b1f/64 
+inside@if9       UP             10.10.40.3/24 10.10.40.1/24 fe80::5016:81ff:fe0c:22ed/64 
+dmz@if10         UP             10.10.50.2/24 10.10.50.1/24 fe80::30e3:4bff:fed5:5177/64 
+exit=0
+$ ip -n HQ-FW2 -br addr
+Tue Dec 22 08:56:29 PM UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+sync@if2         UP             10.255.1.6/30 fe80::2c76:f5ff:fe69:38f5/64 
+inside@if11      UP             10.10.40.4/24 fe80::687d:e1ff:fee2:82ad/64 
+dmz@if12         UP             10.10.50.3/24 fe80::64b2:48ff:feff:1ea7/64 
+exit=0

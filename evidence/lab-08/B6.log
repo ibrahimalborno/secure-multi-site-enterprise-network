@@ -1,0 +1,10 @@
+$ in_ns BR1-PC1 python3 /usr/local/lib/multisite/probe.py 10.20.30.1 22
+Tue Dec 22 08:47:52 PM UTC 2026
+10.20.30.1 22 timed out
+exit=0
+users_drop on BR1-R1: 6 before, 9 after
+$ in_ns BR1-PC1 python3 /usr/local/lib/multisite/probe.py 10.10.30.1 22
+Tue Dec 22 08:47:55 PM UTC 2026
+10.10.30.1 22 timed out
+exit=0
+users_drop on BR1-R1: 9 before, 12 after

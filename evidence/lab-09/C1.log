@@ -1,0 +1,11 @@
+$ in_ns HQ-R1 ping -c 3 10.255.1.2
+Tue Dec 22 08:56:26 PM UTC 2026
+PING 10.255.1.2 (10.255.1.2) 56(84) bytes of data.
+64 bytes from 10.255.1.2: icmp_seq=1 ttl=64 time=0.056 ms
+64 bytes from 10.255.1.2: icmp_seq=2 ttl=64 time=0.069 ms
+64 bytes from 10.255.1.2: icmp_seq=3 ttl=64 time=0.063 ms
+
+--- 10.255.1.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2040ms
+rtt min/avg/max/mdev = 0.056/0.062/0.069/0.005 ms
+exit=0

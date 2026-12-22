@@ -1,0 +1,4 @@
+$ in_ns client10 python3 -c import smtplib; s=smtplib.SMTP("10.10.50.20",25,timeout=5); print(s.ehlo()); s.quit()
+Tue Dec 22 08:56:51 PM UTC 2026
+(250, b'multisite-lab\n8BITMIME\nHELP')
+exit=0

@@ -1,0 +1,15 @@
+20:58:36 Cut the Branch 1 WAN link
+20:59:13 HQ-R1 dropped its OSPF neighbor BR1-R1 after 37.1 seconds
+20:59:13 HQ-R1 gave up on the Branch 1 tunnel, seen 37.2 seconds after the cut
+$ in_ns BR2-PC1 ping -c 3 10.10.20.10
+Tue Dec 22 08:59:13 PM UTC 2026
+PING 10.10.20.10 (10.10.20.10) 56(84) bytes of data.
+64 bytes from 10.10.20.10: icmp_seq=1 ttl=61 time=0.138 ms
+64 bytes from 10.10.20.10: icmp_seq=2 ttl=61 time=0.204 ms
+64 bytes from 10.10.20.10: icmp_seq=3 ttl=61 time=0.229 ms
+
+--- 10.10.20.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2045ms
+rtt min/avg/max/mdev = 0.138/0.190/0.229/0.038 ms
+exit=0
+20:59:15 Restored the Branch 1 WAN link

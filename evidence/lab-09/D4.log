@@ -1,0 +1,27 @@
+$ tcpdump -nn -l -i wan2 on BR2-R1
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on wan2, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+20:57:57.435261 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x56), length 136
+20:57:57.435347 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x1e), length 136
+20:57:58.453862 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x57), length 136
+20:57:58.453963 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x1f), length 136
+20:57:59.476819 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x58), length 136
+20:57:59.476897 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x20), length 136
+20:57:59.498163 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x59), length 136
+20:57:59.498245 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x21), length 136
+20:58:00.501039 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5a), length 136
+20:58:00.501123 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x22), length 136
+20:58:01.524817 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5b), length 136
+20:58:01.524904 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x23), length 136
+20:58:01.542780 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5c), length 136
+20:58:01.542870 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x24), length 136
+20:58:02.549410 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5d), length 136
+20:58:02.549502 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x25), length 136
+20:58:02.811377 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x26), length 120
+20:58:03.340491 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5e), length 120
+20:58:03.573898 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5f), length 136
+20:58:03.573999 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x27), length 136
+
+20 packets captured
+20 packets received by filter
+0 packets dropped by kernel

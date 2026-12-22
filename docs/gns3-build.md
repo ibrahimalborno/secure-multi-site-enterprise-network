@@ -86,4 +86,10 @@ I added both branches, the two IPsec tunnels and rsyslog in one install. The fir
 
 The shutdown took about five minutes. I first blamed my stop script, but the VirtualBox log shows the whole VM was frozen for 285 of those seconds, from 19:39:50 to 19:44:35 UTC. The stop step was then cut off as timed out, and the old logs were not cleared. I made the stop script safer anyway. I have not run that change in the VM yet.
 
-The VM froze seven times between 19:29 and 20:06 UTC, for one to five minutes each. I do not know the cause yet. Both passing runs were outside the frozen periods.
+## Failure and attack tests
+
+I cut the Branch 1 WAN link and scanned HQ from Guest. After the restart, HQ-R1 dropped Branch 1 37 seconds after the cut. The first reply came 12 seconds after I restored the link, with no manual steps. Branch 2 kept working. The scan found only DNS on HQ-DC1, Suricata raised an alert, and the core switch blocked the rest.
+
+## VM freezes
+
+The VM froze nine times between 19:29 and 20:56 UTC, for one to six minutes each. The four longest came while the lab was being stopped or removed. I made the shutdown skip most of that work, but the next one froze too. A tap of the Shift key then woke the VM at once, so I think it misses its own wake-up timer. I have not proven that. None of the passing runs overlap a freeze.

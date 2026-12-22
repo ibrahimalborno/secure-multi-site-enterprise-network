@@ -1,0 +1,12 @@
+$ in_ns HQ-FW1 conntrack -L -p tcp --dport 25
+Tue Dec 22 08:57:26 PM UTC 2026
+conntrack v1.4.8 (conntrack-tools): 2 flow entries have been shown.
+tcp      6 85 TIME_WAIT src=10.10.10.137 dst=10.10.50.20 sport=44094 dport=25 src=10.10.50.20 dst=10.10.10.137 sport=25 dport=44094 [ASSURED] mark=0 use=1
+tcp      6 431999 ESTABLISHED src=10.10.10.137 dst=10.10.50.20 sport=60942 dport=25 src=10.10.50.20 dst=10.10.10.137 sport=25 dport=60942 [ASSURED] mark=0 use=1
+exit=0
+$ in_ns HQ-FW2 conntrack -L -p tcp --dport 25
+Tue Dec 22 08:57:26 PM UTC 2026
+conntrack v1.4.8 (conntrack-tools): 2 flow entries have been shown.
+tcp      6 85 TIME_WAIT src=10.10.10.137 dst=10.10.50.20 sport=44094 dport=25 src=10.10.50.20 dst=10.10.10.137 sport=25 dport=44094 [ASSURED] mark=0 use=1
+tcp      6 431999 ESTABLISHED src=10.10.10.137 dst=10.10.50.20 sport=60942 dport=25 src=10.10.50.20 dst=10.10.10.137 sport=25 dport=60942 [ASSURED] mark=0 use=1
+exit=0

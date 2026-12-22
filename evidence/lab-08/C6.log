@@ -1,0 +1,20 @@
+$ ip -n HQ-FW1 -br addr
+Tue Dec 22 08:47:31 PM UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+sync@if2         UP             10.255.1.5/30 fe80::88a4:ceff:fe91:1603/64 
+inside@if9       UP             10.10.40.3/24 fe80::943a:2eff:fe88:d3fd/64 
+dmz@if10         UP             10.10.50.2/24 fe80::6c20:daff:fe44:b468/64 
+exit=0
+$ ip -n HQ-FW2 -br addr
+Tue Dec 22 08:47:31 PM UTC 2026
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+sync@if2         UP             10.255.1.6/30 fe80::9c4c:dfff:fedd:b7dc/64 
+inside@if11      UP             10.10.40.4/24 10.10.40.1/24 fe80::30b3:14ff:fe8b:6276/64 
+dmz@if12         UP             10.10.50.3/24 10.10.50.1/24 fe80::e83d:88ff:fe72:c2cc/64 
+exit=0
+$ in_ns client10 curl --noproxy * --max-time 8 --cacert /var/lib/multisite/web.crt --resolve web.lab.local:443:10.10.50.10 -sS -w \nstatus %{http_code}\n https://web.lab.local/
+Tue Dec 22 08:47:31 PM UTC 2026
+<!doctype html><title>web.lab.local</title><h1>HQ-WEB1</h1>
+
+status 200
+exit=0

@@ -1,34 +1,27 @@
 $ tcpdump -nn -l -i wan2 on BR2-R1
 tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
 listening on wan2, link-type EN10MB (Ethernet), snapshot length 262144 bytes
-19:46:38.749053 IP 198.51.100.6.4500 > 198.51.100.5.4500: NONESP-encap: isakmp: child_sa  inf2[I]
-19:46:38.750568 IP 198.51.100.5.4500 > 198.51.100.6.4500: NONESP-encap: isakmp: child_sa  inf2[R]
-19:46:38.911185 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc3651c86,seq=0x1d), length 120
-19:46:39.084260 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xa0), length 152
-19:46:39.084957 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xa1), length 168
-19:46:39.085082 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xa2), length 200
-19:46:39.085346 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xa3), length 200
-19:46:39.085623 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xa4), length 168
-19:46:39.447185 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xa5), length 120
-19:46:40.606275 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xa6), length 136
-19:46:40.606431 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc3651c86,seq=0x1e), length 136
-19:46:41.614051 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xa7), length 136
-19:46:41.614140 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc3651c86,seq=0x1f), length 136
-19:46:42.637822 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xa8), length 136
-19:46:42.637912 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc3651c86,seq=0x20), length 136
-19:46:42.660388 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xa9), length 136
-19:46:42.660481 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc3651c86,seq=0x21), length 136
-19:46:43.662321 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xaa), length 136
-19:46:43.662522 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc3651c86,seq=0x22), length 136
-19:46:44.687310 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xab), length 136
-19:46:44.687401 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc3651c86,seq=0x23), length 136
-19:46:44.707466 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xac), length 136
-19:46:44.708016 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc3651c86,seq=0x24), length 136
-19:46:45.707891 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xad), length 136
-19:46:45.708001 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc3651c86,seq=0x25), length 136
-19:46:46.733912 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xc1423a09,seq=0xae), length 136
-19:46:46.733999 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc3651c86,seq=0x26), length 136
+20:57:57.435261 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x56), length 136
+20:57:57.435347 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x1e), length 136
+20:57:58.453862 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x57), length 136
+20:57:58.453963 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x1f), length 136
+20:57:59.476819 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x58), length 136
+20:57:59.476897 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x20), length 136
+20:57:59.498163 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x59), length 136
+20:57:59.498245 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x21), length 136
+20:58:00.501039 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5a), length 136
+20:58:00.501123 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x22), length 136
+20:58:01.524817 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5b), length 136
+20:58:01.524904 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x23), length 136
+20:58:01.542780 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5c), length 136
+20:58:01.542870 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x24), length 136
+20:58:02.549410 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5d), length 136
+20:58:02.549502 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x25), length 136
+20:58:02.811377 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x26), length 120
+20:58:03.340491 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5e), length 120
+20:58:03.573898 IP 198.51.100.6 > 198.51.100.5: ESP(spi=0xcb3ad509,seq=0x5f), length 136
+20:58:03.573999 IP 198.51.100.5 > 198.51.100.6: ESP(spi=0xc62a4692,seq=0x27), length 136
 
-27 packets captured
-27 packets received by filter
+20 packets captured
+20 packets received by filter
 0 packets dropped by kernel

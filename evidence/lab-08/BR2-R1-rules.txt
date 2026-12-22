@@ -1,0 +1,75 @@
+table inet lab {
+	counter users_drop {
+		packets 12 bytes 720
+	}
+
+	counter servers_drop {
+		packets 0 bytes 0
+	}
+
+	counter mgmt_drop {
+		packets 0 bytes 0
+	}
+
+	counter wan_drop {
+		packets 0 bytes 0
+	}
+
+	counter tunnel_drop {
+		packets 0 bytes 0
+	}
+
+	chain input {
+		type filter hook input priority filter; policy drop;
+		iif "lo" accept
+		ct state established,related accept
+		iifname "wan2" ip saddr 198.51.100.5 udp dport { 500, 4500 } accept
+		iifname "wan2" ip saddr 198.51.100.5 ip protocol esp accept
+		iifname "tunnel2" ip protocol { icmp, ospf } accept
+		iifname "tunnel2" ip saddr 10.10.30.0/24 ip daddr 10.30.30.1 tcp dport 22 accept
+		iifname "v10" ip daddr 10.30.10.1 icmp type echo-request accept
+		iifname "v20" ip daddr 10.30.20.1 icmp type echo-request accept
+		iifname "v30" ip daddr 10.30.30.1 icmp type echo-request accept
+		iifname "v30" ip daddr 10.30.30.1 tcp dport 22 accept
+		jump dropped
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iifname "v10" jump users
+		iifname "v20" jump servers
+		iifname "v30" ip daddr 10.10.20.10 icmp type echo-request accept
+		iifname "tunnel2" ip saddr { 10.10.10.0/24, 10.20.10.0/24 } ip daddr 10.30.20.0/24 accept
+		jump dropped
+	}
+
+	chain dns {
+		ip daddr 10.10.20.10 udp dport 53 accept
+		ip daddr 10.10.20.10 tcp dport 53 accept
+		ip daddr 10.10.20.10 icmp type echo-request accept
+	}
+
+	chain users {
+		jump dns
+		ip daddr 10.10.20.0/24 tcp dport 443 accept
+		ip daddr 10.10.20.20 tcp dport 445 accept
+		ip daddr 10.10.50.10 tcp dport 443 accept
+		ip daddr 10.10.50.20 tcp dport 25 accept
+		ip daddr 10.20.20.0/24 accept
+	}
+
+	chain servers {
+		jump dns
+	}
+
+	chain dropped {
+		iifname "v10" counter name "users_drop" log prefix "users-drop " group 1 drop
+		iifname "v20" counter name "servers_drop" log prefix "servers-drop " group 1 drop
+		iifname "v30" counter name "mgmt_drop" log prefix "mgmt-drop " group 1 drop
+		iifname "wan2" counter name "wan_drop" log prefix "wan-drop " group 1 drop
+		iifname "tunnel2" counter name "tunnel_drop" log prefix "tunnel-drop " group 1 drop
+		drop
+	}
+}

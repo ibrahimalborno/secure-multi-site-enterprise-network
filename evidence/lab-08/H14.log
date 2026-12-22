@@ -1,0 +1,20 @@
+$ in_ns client10 ping -c 3 10.10.20.10
+Tue Dec 22 08:47:24 PM UTC 2026
+PING 10.10.20.10 (10.10.20.10) 56(84) bytes of data.
+64 bytes from 10.10.20.10: icmp_seq=1 ttl=63 time=0.098 ms
+64 bytes from 10.10.20.10: icmp_seq=2 ttl=63 time=0.298 ms
+64 bytes from 10.10.20.10: icmp_seq=3 ttl=63 time=0.099 ms
+
+--- 10.10.20.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2079ms
+rtt min/avg/max/mdev = 0.098/0.165/0.298/0.094 ms
+exit=0
+$ tail -n 5 /run/multisite-services/sensor/fast.log
+Tue Dec 22 08:47:29 PM UTC 2026
+12/22/2026-20:47:24.401293  [**] [1:1000001:1] HQ mirror echo [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.10.123:8 -> 10.10.20.10:0
+12/22/2026-20:47:25.455603  [**] [1:1000001:1] HQ mirror echo [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.10.123:8 -> 10.10.20.10:0
+12/22/2026-20:47:25.455824  [**] [1:1000001:1] HQ mirror echo [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.10.123:8 -> 10.10.20.10:0
+12/22/2026-20:47:26.480535  [**] [1:1000001:1] HQ mirror echo [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.10.123:8 -> 10.10.20.10:0
+12/22/2026-20:47:26.480568  [**] [1:1000001:1] HQ mirror echo [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.10.123:8 -> 10.10.20.10:0
+exit=0
+alerts: 42 before, 48 after

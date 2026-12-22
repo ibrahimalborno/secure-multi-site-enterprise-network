@@ -1,0 +1,5 @@
+$ in_ns HQ-FILE1 python3 /usr/local/lib/multisite/probe.py 10.10.10.123 445
+Tue Dec 22 08:46:59 PM UTC 2026
+10.10.10.123 445 timed out
+exit=0
+servers_drop on HQ-CORE1: 9 before, 12 after

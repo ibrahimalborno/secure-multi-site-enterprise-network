@@ -1,0 +1,26 @@
+$ in_ns client99 nmap -n -Pn -sS -T4 --max-retries 1 -p 1-1024 10.10.20.10 10.10.20.20 10.10.30.1 10.10.50.10
+Tue Dec 22 08:58:13 PM UTC 2026
+Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-22 20:58 UTC
+Nmap scan report for 10.10.20.10
+Host is up (0.00013s latency).
+Not shown: 1023 filtered tcp ports (no-response)
+PORT   STATE SERVICE
+53/tcp open  domain
+
+Nmap scan report for 10.10.20.20
+Host is up.
+All 1024 scanned ports on 10.10.20.20 are in ignored states.
+Not shown: 1024 filtered tcp ports (no-response)
+
+Nmap scan report for 10.10.30.1
+Host is up.
+All 1024 scanned ports on 10.10.30.1 are in ignored states.
+Not shown: 1024 filtered tcp ports (no-response)
+
+Nmap scan report for 10.10.50.10
+Host is up.
+All 1024 scanned ports on 10.10.50.10 are in ignored states.
+Not shown: 1024 filtered tcp ports (no-response)
+
+Nmap done: 4 IP addresses (4 hosts up) scanned in 16.24 seconds
+exit=0

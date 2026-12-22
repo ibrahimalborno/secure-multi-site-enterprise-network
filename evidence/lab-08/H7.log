@@ -1,0 +1,7 @@
+$ in_ns client10 smbclient -N //10.10.20.20/share -c get readme.txt /tmp/tmp.FauvWz9Re4/got.txt
+Tue Dec 22 08:46:55 PM UTC 2026
+getting file \readme.txt of size 25 as /tmp/tmp.FauvWz9Re4/got.txt (8.1 KiloBytes/sec) (average 8.1 KiloBytes/sec)
+exit=0
+$ cmp /tmp/tmp.FauvWz9Re4/got.txt /var/lib/multisite/share/readme.txt
+Tue Dec 22 08:46:55 PM UTC 2026
+exit=0

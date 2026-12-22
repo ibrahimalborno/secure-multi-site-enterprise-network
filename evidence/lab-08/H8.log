@@ -1,0 +1,4 @@
+$ in_ns client10 smbclient -N //10.10.20.20/share -c put /tmp/tmp.FauvWz9Re4/test.txt test.txt
+Tue Dec 22 08:46:55 PM UTC 2026
+NT_STATUS_ACCESS_DENIED opening remote file \test.txt
+exit=1

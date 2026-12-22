@@ -1,0 +1,4 @@
+$ in_ns client10 python3 /usr/local/lib/multisite/probe.py 10.10.50.10 22
+Tue Dec 22 08:57:17 PM UTC 2026
+10.10.50.10 22 timed out
+exit=0
