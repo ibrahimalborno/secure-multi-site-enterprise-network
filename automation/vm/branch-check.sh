@@ -27,7 +27,8 @@ branch_checks(){ # BRANCH ID_LETTER
  sleep 1
  pkill -INT -f "tcpdump -nn -l -i $wan" ; wait $! 2>/dev/null
  { echo "\$ tcpdump -nn -l -i $wan on BR$b-R1"; cat "$cap"; } >"$out/${x}4.log"; rm -f "$cap"
- [ "$(grep -c 'ESP(' "$out/${x}4.log")" -ge 18 ] && ! grep -qE 'ICMP|10\.10\.20\.10' "$out/${x}4.log"; verdict ${x}4 $?
+ # Any private address or readable IPv4 ping here means the tunnel leaks. IPv6 link-local messages between the routers are normal.
+ [ "$(grep -c 'ESP(' "$out/${x}4.log")" -ge 18 ] && ! grep -qE ' IP .*(ICMP|[ >]10\.[0-9]+\.)' "$out/${x}4.log"; verdict ${x}4 $?
 
  r=0
  local t; t=$(mktemp -d)
