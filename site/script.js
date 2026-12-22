@@ -699,17 +699,17 @@ function motion() {
   document.querySelectorAll('dl dt').forEach(dt => {
     enter(dt, [dt], { transform: 'translateX(-70px)' }, 0);
   });
-  // Each answer lights up word by word as it moves up the screen.
+  // Each answer lights up word by word as it enters the screen, then stays lit.
   const answers = [...document.querySelectorAll('dl dd')].map(dd => {
     const words = dd.textContent.trim().split(/\s+/).map(word => el('span', { className: 'lit' }, word));
     dd.replaceChildren(...words.flatMap((word, i) => i ? [' ', word] : [word]));
-    return { dd, words };
+    return { dd, words, lit: 0 };
   });
   const light = () => {
-    for (const { dd, words } of answers) {
-      const { top, height } = dd.getBoundingClientRect();
-      const part = (innerHeight * 0.88 - top) / (innerHeight * 0.33 + height);
-      words.forEach((word, i) => word.classList.toggle('dim', i / words.length >= part));
+    for (const answer of answers) {
+      const { top, height } = answer.dd.getBoundingClientRect();
+      answer.lit = Math.max(answer.lit, (innerHeight * 0.98 - top) / (innerHeight * 0.14 + height));
+      answer.words.forEach((word, i) => word.classList.toggle('dim', i / answer.words.length >= answer.lit));
     }
   };
   light();
