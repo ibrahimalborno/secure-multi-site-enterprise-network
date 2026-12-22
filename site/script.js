@@ -95,16 +95,19 @@ function world(data) {
   const siteOf = Object.fromEntries(data.devices.map(d => [d.name, d.site]));
   const crosses = ends => siteOf[ends[0]] !== siteOf[ends[1]];
   const place = {}, nodes = {}, cables = {}, curves = {};
-  let picture, wires, traffic, flows = [], visible = true, before = 0;
+  let picture, camera, wires, traffic, sparks, view, floorOf, flows = [], visible = true, before = 0;
 
   function build() {
     const tall = narrow.matches;
     const origin = tall ? { [hub]: [375, 75], [branches[0]]: [190, 640], [branches[1]]: [560, 850] } :
       { [hub]: [860, 72], [branches[0]]: [300, 455], [branches[1]]: [1140, 480] };
     picture = svg('svg', { viewBox: tall ? '-75 20 890 1200' : '40 0 1360 785', preserveAspectRatio: tall ? 'xMidYMid' : 'xMaxYMid', role: 'group', 'aria-label': 'The network. Select a device to read its config.' });
+    view = picture.getAttribute('viewBox').split(' ').map(Number);
+    floorOf = {};
     const floors = svg('g'), ground = svg('g', { class: 'ground' }), items = svg('g');
     wires = svg('g', { class: 'wires' });
     traffic = svg('g');
+    sparks = svg('g', { class: 'sparks' });
     for (const site of data.sites) {
       const mine = data.devices.filter(d => d.site === site);
       const inside = links.filter(ends => !crosses(ends) && siteOf[ends[0]] === site);
@@ -116,13 +119,15 @@ function world(data) {
       const gap = site === hub ? 2.5 : CELL;
       const w = wide * CELL, h = rows.length * gap;
       const corner = (x, y, z = 0) => { const [px, py] = iso(x, y, z); return [ox + px, oy + py]; };
-      const floor = (list, fill) => floors.append(svg('polygon', { points: points(list), fill }));
+      const base = floorOf[site] = svg('g');
+      floors.append(base);
+      const floor = (list, fill) => base.append(svg('polygon', { points: points(list), fill }));
       floor([corner(0, h, -20), corner(w, h, -20), corner(w, h), corner(0, h)], '#141414');
       floor([corner(w, h, -20), corner(w, 0, -20), corner(w, 0), corner(w, h)], '#141414');
       floor([corner(0, 0), corner(w, 0), corner(w, h), corner(0, h)], '#faf8f5');
       // The office name runs along the front edge of its floor.
       const [sx, sy] = corner(0, h);
-      floors.append(svg('text', { transform: `matrix(.867 .5 0 1 ${sx + 4} ${sy + 52})`, class: 'site' }, site === hub ? 'Headquarters' : site.replace(/^BR/, 'Branch ')));
+      base.append(svg('text', { transform: `matrix(.867 .5 0 1 ${sx + 4} ${sy + 52})`, class: 'site' }, site === hub ? 'Headquarters' : site.replace(/^BR/, 'Branch ')));
       rows.forEach((row, depth) => row.forEach((name, n) => {
         // The hub faces the branches, so its router stands at the front.
         const y = (site === hub ? rows.length - 1 - depth : depth) * gap + gap / 2;
@@ -150,7 +155,8 @@ function world(data) {
       nodes[d.name] = node;
       items.append(node);
     });
-    picture.append(floors, ground, ...Object.values(cables), wires, items, traffic);
+    camera = svg('g', { class: 'camera' }, floors, ground, ...Object.values(cables), wires, items, traffic, sparks);
+    picture.append(camera);
     $('world').replaceChildren(picture);
   }
 
@@ -187,7 +193,9 @@ function world(data) {
     const passed = Math.min(now - before, 60) / 1000;
     before = now;
     if (visible) for (const f of flows) for (const d of f.dots) {
-      d.gone = (d.gone + passed * (f.kind === 'idle' ? 120 : 230)) % f.length;
+      const moved = d.gone + passed * (f.kind === 'idle' ? 120 : 230);
+      if (f.kind === 'bad' && moved >= f.length) ripple(f.path.at(-1), '#ff7a59', 46);
+      d.gone = moved % f.length;
       let left = d.gone, i = 0;
       while (i < f.steps.length - 1 && left > f.steps[i]) left -= f.steps[i++];
       const part = f.steps[i] ? left / f.steps[i] : 0;
@@ -201,8 +209,84 @@ function world(data) {
     requestAnimationFrame(tick);
   }
 
+  // An oval wave on the floor.
+  function ripple([cx, cy], colour, size = 90, delay = 0) {
+    if (calm.matches || !visible || document.hidden) return;
+    const ring = svg('ellipse', { cx, cy, rx: size, ry: size * 0.575, fill: 'none', stroke: colour, 'stroke-width': 6 });
+    sparks.append(ring);
+    ring.animate([{ transform: 'scale(.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], { duration: 750, delay, easing: 'ease-out', fill: 'both' });
+    setTimeout(() => ring.remove(), 760 + delay);
+  }
+
+  // Broken pieces that fly up and fall.
+  function burst([x, y], colours, count = 22, power = 1) {
+    if (calm.matches || !visible || document.hidden) return;
+    for (let i = 0; i < count; i++) {
+      const size = 4 + Math.random() * 9 * power;
+      const bit = svg('rect', { x: x - size / 2, y: y - size / 2, width: size, height: size, fill: colours[i % colours.length], stroke: '#141414', 'stroke-width': 1.5 });
+      const time = 700 + Math.random() * 600;
+      const side = (Math.random() - 0.5) * 260 * power, up = (60 + Math.random() * 130) * power, turn = Math.random() * 720 - 360;
+      sparks.append(bit);
+      bit.animate([{ transform: 'none', easing: 'cubic-bezier(.1,.7,.5,1)' },
+        { transform: `translate(${side * 0.6}px,${-up}px) rotate(${turn * 0.6}deg)`, offset: 0.4, easing: 'cubic-bezier(.5,0,.9,.5)' },
+        { transform: `translate(${side}px,${60 * power}px) rotate(${turn}deg)`, opacity: 0 }],
+      { duration: time, fill: 'both' });
+      setTimeout(() => bit.remove(), time);
+    }
+  }
+
+  function shake() {
+    if (calm.matches) return;
+    picture.animate([0, -9, 8, -6, 4, 0].map((x, i) => ({ transform: `translate(${x}px,${i % 2 ? 5 : -3}px)` })), { duration: 420 });
+  }
+
+  // Move in on the part of the network that the step is about.
+  function aim(scene) {
+    const { down = [], cut = [], alert = [], good = [], bad = [] } = scene || {};
+    const spots = [...[...down, ...cut, ...alert].map(n => place[n].at), ...cut.flatMap(n => curves[n]), ...[...good, ...bad].flatMap(trace)];
+    let zoom = 1, x = 0, y = 0;
+    if (spots.length) {
+      const [xs, ys] = [0, 1].map(k => spots.map(p => p[k]));
+      const [left, right, top, bottom] = [Math.min(...xs) - 110, Math.max(...xs) + 110, Math.min(...ys) - 110, Math.max(...ys) + 90];
+      zoom = Math.max(1, Math.min(1.75, view[2] / (right - left), view[3] / (bottom - top)));
+      if (zoom > 1) {
+        const slide = (near, far, start, size) => Math.min(start * (1 - zoom), Math.max((start + size) * (1 - zoom), start + size / 2 - zoom * (near + far) / 2));
+        x = slide(left, right, view[0], view[2]);
+        y = slide(top, bottom, view[1], view[3]);
+      }
+    }
+    camera.style.transform = `translate(${x}px,${y}px) scale(${zoom})`;
+    document.querySelector('.title').classList.toggle('away', Boolean(scene) && !narrow.matches);
+  }
+
+  // Sparks keep jumping from a cut cable.
+  setInterval(() => {
+    for (const name of current?.cut || []) for (const part of [0.34, 0.66]) {
+      const spot = curves[name][Math.round(part * 24)];
+      if (Math.random() < 0.6) burst(spot, ['#ffe27a', '#fff'], 5, 0.4);
+    }
+  }, 700);
+
+  // The network builds itself once when the page opens.
+  function assemble() {
+    if (calm.matches) return;
+    const drop = 'cubic-bezier(.2,1.5,.45,1)';
+    data.sites.forEach((site, i) => floorOf[site].animate([{ transform: 'translateY(140px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, delay: i * 140, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards' }));
+    data.devices.forEach((d, i) => {
+      const wait = 480 + data.sites.indexOf(d.site) * 160 + i * 45;
+      nodes[d.name].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: wait, fill: 'backwards' });
+      nodes[d.name].querySelector('.body').animate([{ transform: 'translateY(-190px)' }, { transform: 'none' }], { duration: 560, delay: wait, easing: drop, fill: 'backwards' });
+    });
+    for (const cable of Object.values(cables)) {
+      cable.firstChild.animate([{ strokeDasharray: '0 100', opacity: 0 }, { opacity: 1, offset: 0.05 }, { strokeDasharray: '100 0', opacity: 1 }], { duration: 800, delay: 1500, easing: 'ease-in-out', fill: 'backwards' });
+      cable.lastChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 2200, fill: 'backwards' });
+    }
+    for (const part of [picture.querySelector('.ground'), traffic]) part.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: part === traffic ? 2300 : 1300, fill: 'backwards' });
+  }
+
   let current = null;
   function show(scene) {
+    const old = current || {};
     current = scene;
     flows = [];
     wires.replaceChildren();
@@ -214,7 +298,12 @@ function world(data) {
       node.querySelector('.mark').textContent = down.includes(name) ? 'OFF' : alert.includes(name) ? '!' : '';
     }
     for (const [name, cable] of Object.entries(cables)) cable.classList.toggle('cut', cut.includes(name));
-    picture.classList.toggle('busy', Boolean(scene));
+    aim(scene);
+    const fresh = (now, then = []) => now.filter(n => !then.includes(n));
+    for (const name of fresh(down, old.down)) { burst(place[name].at, ['#ff7a59', '#c2452a', '#fff'], 34, 1.1); shake(); }
+    for (const name of fresh(cut, old.cut)) { burst(curves[name][12], ['#141414', '#ffe27a', '#ff7a59'], 30); shake(); }
+    for (const name of fresh(alert, old.alert)) [0, 220, 440].forEach(wait => ripple(place[name].at, '#ff7a59', 150, wait));
+    for (const name of [...fresh(old.down || [], down), ...fresh(old.cut || [], cut)]) [0, 200].forEach(wait => ripple(place[name].at, '#3ddc84', 150, wait));
     if (scene) { good.forEach(f => flow(f, 'good')); bad.forEach(f => flow(f, 'bad')); return; }
     // Everyday traffic: the first PC in each branch talks to each server.
     const servers = data.devices.filter(d => d.site === hub && /server/i.test(d.role)).map(d => d.name);
@@ -229,6 +318,11 @@ function world(data) {
 
   build();
   show(null);
+  assemble();
+  $('scene').addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || calm.matches) return;
+    picture.style.translate = `${(0.5 - e.clientX / innerWidth) * 26}px ${(0.5 - e.clientY / innerHeight) * 16}px`;
+  });
   narrow.addEventListener('change', () => { build(); show(current); });
   calm.addEventListener('change', () => show(current));
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe($('world'));
@@ -322,10 +416,15 @@ function reach(data) {
   }
   $('from').value = data.vlans.findIndex(v => v.name === 'Guest');
   $('to').value = data.vlans.findIndex(v => v.name === 'Management');
+  let ready = false;
   function draw() {
     const [f, t] = [Number($('from').value), Number($('to').value)];
     const from = data.vlans[f], to = data.vlans[t], rule = ruleFor(from, to);
-    cells.forEach((cell, i) => cell.classList.toggle('picked', i === f * data.vlans.length + t));
+    cells.forEach((cell, i) => {
+      const [row, column] = [Math.floor(i / data.vlans.length), i % data.vlans.length];
+      cell.classList.toggle('picked', row === f && column === t);
+      cell.classList.toggle('near', (row === f && column < t) || (column === t && row < f));
+    });
     const hops = [`Start in ${label(from)}`];
     if (from === to) hops.push('The switch delivers it without a router.');
     else {
@@ -346,8 +445,14 @@ function reach(data) {
     $('verdict').replaceChildren(el('strong', {}, words[rule.result]), el('p', {}, rule.text),
       el('p', { className: 'fine' }, rule.result === 'same' ? '' : check ? `Tested in ${check.id}: ${check.check}` : 'From the design. I have no separate test for this one.'));
     $('hops').replaceChildren(...hops.map(h => el('li', {}, h)));
+    if (!ready || calm.matches) return;
+    const word = $('verdict').firstChild;
+    word.animate(rule.result === 'blocked' ? [0, -16, 14, -9, 5, 0].map(x => ({ transform: `translateX(${x}px)` })) :
+      [{ transform: 'scale(.4) rotate(-6deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: rule.result === 'blocked' ? 'linear' : 'cubic-bezier(.2,1.7,.4,1)' });
+    [...$('hops').children].forEach((hop, i) => hop.animate([{ transform: 'translateX(-24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 120 + i * 110, easing: 'ease-out', fill: 'backwards' }));
   }
   draw();
+  ready = true;
 }
 
 function proof(data) {
@@ -375,12 +480,84 @@ function racks(data) {
     el('p', {}, t.checks.map(id => data.live_checks.find(c => c.id === id)).map(c => `${c.check}: ${c.result ? c.text.split(/[.,]/)[0] : 'not run'}`).join('. ') + '.'))));
 }
 
+// Headings rise word by word. The text itself stays the same.
+function splitWords(heading) {
+  const words = heading.textContent.trim().split(/\s+/);
+  heading.replaceChildren(...words.flatMap((word, i) => [i ? ' ' : '', el('span', { className: 'word' }, el('span', {}, word))]));
+  return [...heading.querySelectorAll('.word > span')];
+}
+
+function motion() {
+  addEventListener('scroll', () => {
+    const room = document.documentElement.scrollHeight - innerHeight;
+    $('progress').style.setProperty('--p', room > 0 ? Math.min(1, scrollY / room) : 0);
+  }, { passive: true });
+  if (calm.matches) return;
+
+  const spring = 'cubic-bezier(.2,1.4,.4,1)', smooth = 'cubic-bezier(.2,.8,.2,1)';
+  const jobs = new Map();
+  // Checks positions directly, so nothing stays hidden after a jump down the page.
+  const look = () => {
+    for (const [holder, play] of jobs) if (holder.getBoundingClientRect().top < innerHeight * 0.92) {
+      jobs.delete(holder);
+      play();
+    }
+    if (!jobs.size) clearInterval(timer);
+  };
+  const timer = setInterval(look, 200);
+  addEventListener('scroll', look, { passive: true });
+  // Hide the parts, then play them in when their holder comes into view.
+  function enter(holder, parts, from, gap, options = {}) {
+    if (!holder || !parts.length) return;
+    parts.forEach(p => p.classList.add('waiting'));
+    jobs.set(holder, () => {
+      parts.forEach((part, i) => {
+        part.classList.remove('waiting');
+        part.animate([{ ...from, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, easing: smooth, delay: typeof gap === 'function' ? gap(i) : i * gap, fill: 'backwards', ...options });
+      });
+      options.also?.();
+    });
+  }
+
+  const words = splitWords(document.querySelector('h1'));
+  words.forEach((w, i) => w.animate([{ transform: 'translateY(115%) rotate(6deg)' }, { transform: 'none' }], { duration: 800, delay: 150 + i * 110, easing: smooth, fill: 'backwards' }));
+  document.querySelectorAll('section > h2').forEach(h => enter(h, splitWords(h), { transform: 'translateY(115%) rotate(6deg)' }, 90, { duration: 750 }));
+
+  const totals = [...$('numbers').querySelectorAll('strong')];
+  enter($('numbers'), [...$('numbers').children], { transform: 'translateY(60px)' }, 110, { also: () => totals.forEach(node => {
+    const end = Number(node.textContent), start = performance.now();
+    let done = false;
+    setTimeout(() => { done = true; node.textContent = end; }, 1600);
+    const count = now => {
+      if (done) return;
+      const part = Math.min(1, Math.max(0, (now - start) / 1300));
+      node.textContent = Math.round(end * (1 - (1 - part) ** 3));
+      if (part < 1) requestAnimationFrame(count);
+    };
+    requestAnimationFrame(count);
+  }) });
+  document.querySelectorAll('dl dt').forEach(dt => {
+    enter(dt, [dt], { transform: 'translateX(-70px)' }, 0);
+    enter(dt.nextElementSibling, [dt.nextElementSibling], { transform: 'translateX(70px)' }, 0, { delay: 80 });
+  });
+  const cells = [...$('matrix').querySelectorAll('button')], size = Math.sqrt(cells.length);
+  enter($('matrix'), cells, { transform: 'scale(0) rotate(90deg)' }, i => (Math.floor(i / size) + i % size) * 45, { duration: 450, easing: spring });
+  document.querySelectorAll('.tiles').forEach(row => enter(row, [...row.children], { transform: 'perspective(700px) rotateX(-95deg)' }, 45, { duration: 520, easing: spring }));
+  document.querySelectorAll('.rack').forEach((rack, i) => {
+    enter(rack, [...rack.querySelectorAll('button')], { transform: `translateX(${i % 2 ? 110 : -110}%)` }, 75, { duration: 480 });
+  });
+  document.querySelectorAll('.tunnel').forEach(t => enter(t, [...t.querySelectorAll('div')], { transform: 'scale(.8)' }, 160, { easing: spring }));
+  enter($('decision-list'), [...$('decision-list').children], { transform: 'translateX(320px) rotate(7deg)' }, 100, { duration: 800 });
+  [...$('steps').children].forEach(step => enter(step, [step], { transform: 'translateY(50px)' }, 0));
+}
+
 readText('data/network-data.json').then(JSON.parse).then(data => {
   story(data);
   disasters(data, world(data));
   for (const view of [reach, proof, racks]) view(data);
   $('decision-list').append(...data.decisions.map(d => el('article', {}, el('h3', {}, d.title), el('p', {}, plain(d.text)))));
   $('steps').append(...data.build_steps.map(step => el('li', {}, plain(step))));
+  motion();
 }).catch(error => {
   console.error(error);
   $('intro').textContent = 'I could not load the design data. Open this page through a web server, not as a file.';
