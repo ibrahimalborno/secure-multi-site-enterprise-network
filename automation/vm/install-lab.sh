@@ -49,10 +49,11 @@ ExecStart=/bin/bash $lib/hq-check.sh
 [Install]
 WantedBy=multi-user.target
 UNIT
-# This VM hangs at the driver screen without nomodeset.
-if ! grep -q nomodeset /etc/default/grub; then
- sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"/GRUB_CMDLINE_LINUX_DEFAULT="\1 nomodeset"/' /etc/default/grub
- grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=.*nomodeset' /etc/default/grub
+# Loading the RAID drivers can hang this VM at boot. The lab does not use them.
+opts='nomodeset module_blacklist=raid6_pq,raid456,btrfs'
+if ! grep -q "$opts" /etc/default/grub; then
+ sed -i "s/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT=\"$opts\"/" /etc/default/grub
+ grep -q "$opts" /etc/default/grub
  update-grub >/dev/null 2>&1
 fi
 systemctl daemon-reload

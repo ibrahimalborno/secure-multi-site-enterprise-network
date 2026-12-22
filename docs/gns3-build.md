@@ -65,3 +65,9 @@ The first boot stalled at the driver screen. I reset this VM and used the one-ti
 ## Stage 2 access
 
 I added HQ-ACC1 and HQ-ACC2 as VLAN-aware access paths using separate Linux bridges and tagged trunk subinterfaces. I attached five host namespaces and mirrored both directions of the HQ-ACC1 trunk to HQ-MON1. I installed dnsmasq-base, python3-aiosmtpd, udhcpc and Suricata. I disabled the guest-wide Suricata service to keep the sensor on the lab mirror. I saved the [access results](../evidence/hq-access-01/). The current boot service restores Stage 1 only.
+
+## VM crash and resize
+
+I took a snapshot named before-finish-hq while the VM was running. Ubuntu crashed with a kernel panic when it resumed, so the running HQ services were lost. I set the VM back to 4 GiB and 2 virtual CPUs before starting it again.
+
+The next boot stalled at “Loading essential drivers” even with `nomodeset`. It started when I also turned off the raid6_pq, raid456 and btrfs drivers. That is one successful boot, so I am not certain they were the cause. `install-lab.sh` makes the setting permanent. The HQ core service was active after the restart.

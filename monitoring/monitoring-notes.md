@@ -2,6 +2,9 @@ Draft written Nov 28, 2026. Not loaded, not verified.
 
 # Monitoring notes
 
+Update, Dec 22, 2026: I build Suricata only. Wazuh stays a plan
+because its manager needs more memory than the lab VM has.
+
 These are notes on how Suricata and Wazuh would sit on this
 network. Nothing here is running. I have not installed
 either tool on this network, and I have not collected any

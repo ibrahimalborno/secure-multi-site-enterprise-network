@@ -36,6 +36,10 @@ I use the second octet for the site (10 for HQ, 20 for BR1 and 30 for BR2) and t
 
 I have no Cisco or pfSense images, and the budget is zero. I build the same design in one Ubuntu VM. Each device is a network namespace. FRRouting does OSPF, strongSwan does IPsec, Linux bridges do the VLANs, nftables does the filtering and keepalived does the firewall pair. The Cisco style configs stay as the design source.
 
+## Monitoring
+
+HQ-MON1 runs Suricata on a mirror port, so it sees a copy of the traffic and cannot slow anything down. I left Wazuh out of this build. Its manager alone needs about 8 GB of memory, and I keep the whole VM at 4 GB.
+
 ## Left out
 
 BGP with two ISPs and the AWS site are goals in the README. I did not write configs for them. HQ-R1 has no internet next hop yet, so internet access is not part of the tests.

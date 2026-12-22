@@ -148,7 +148,7 @@
     {
       "name": "HQ-MON1",
       "site": "HQ",
-      "role": "Suricata and Wazuh",
+      "role": "Suricata sensor",
       "kind": "server",
       "stage": 2,
       "config": "hq-mon1.cfg",
@@ -507,7 +507,7 @@
         "HQ-ACC1",
         "HQ-MON1"
       ],
-      "purpose": "Suricata and Wazuh"
+      "purpose": "Suricata sensor"
     },
     {
       "ends": [

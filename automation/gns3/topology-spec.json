@@ -249,7 +249,7 @@
         {
           "name": "HQ-MON1",
           "site": "HQ",
-          "role": "Suricata and Wazuh",
+          "role": "Suricata sensor",
           "template": "server",
           "stage": 2,
           "config": "configs/hq-mon1.cfg",
@@ -371,7 +371,7 @@
               "data"
             ]
           ],
-          "purpose": "Suricata and Wazuh",
+          "purpose": "Suricata sensor",
           "ports": [
             null,
             null
