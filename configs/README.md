@@ -3,42 +3,26 @@ Draft written Nov 28, 2026. Not loaded, not verified.
 # Config set
 
 I wrote these configs from the design draft dated Nov 27, 2026.
-Nothing in this folder has been loaded into GNS3. Nothing has
-been tested. I will load and check them in the build sessions.
+I extended the set later to cover the full device list. A file
+keeps its draft header until its device passes in the lab.
 
-## Working assumption
+## How the design fits together
 
-This set assumes pfSense does inter-VLAN routing and firewall
-policy at each site. The routers run OSPF and are the IPsec
-tunnel endpoints.
-
-That assumption came from the design draft. The GNS3 check may
-show a different topology in the project as it exists now. If
-it does, this set may need rework before I load anything.
-
-Second assumption: DNS and DHCP sit on the site pfSense. That
-was the leaning in the draft, but the draft left the choice
-open. I wrote the configs and rules around pfSense for now and
-marked the choice here so I remember to confirm it in session.
+HQ-CORE1 routes between the HQ VLANs. HQ-FW1 and HQ-FW2 protect
+the DMZ. The branch routers route their own VLANs. HQ-DC1 serves
+DNS and DHCP. The reasons are in
+[design-decisions.md](../docs/design-decisions.md).
 
 ## What is here
 
-- `hq-router.cfg` - HQ router. VLANs 10, 20, 30, and 99.
-  OSPF router ID 1.1.1.1. Tunnel endpoints to BR1 and BR2.
-  Originates the default route.
-- `br1-router.cfg` - Branch 1 router. VLANs 10, 20, and 30.
-  OSPF router ID 2.2.2.2. Tunnel endpoint to HQ.
-- `br2-router.cfg` - Branch 2 router. VLANs 10, 20, and 30.
-  OSPF router ID 3.3.3.3. Tunnel endpoint to HQ.
-  No guest VLAN 99 at BR2. The addressing table has no BR2
-  guest network, so I did not add one.
-- `pfsense-rules.md` - The pfSense rule set as tables, the
-  aliases the rules use, the NAT note, and the WAN allowances
-  for IPsec.
+| Site | Files |
+|---|---|
+| HQ | `hq-router`, `hq-core1`, `hq-fw1`, `hq-fw2`, `hq-acc1`, `hq-acc2`, `hq-web1`, `hq-mail1`, `hq-dc1`, `hq-file1`, `hq-mon1` |
+| BR1 | `br1-router`, `br1-sw1`, `br1-pc1`, `br1-pc2`, `br1-pc3` |
+| BR2 | `br2-router`, `br2-sw1`, `br2-pc1`, `br2-pc2`, `br2-pc3` |
 
-Guest VLAN 99 is at HQ only in this set. BR1 has no guest
-VLAN in the table either. The draft said branch guest was
-optional and open, so I followed the table as written.
+All files end in `.cfg`. There are 21. `pfsense-rules.md` holds the
+access rules as tables, the NAT note and the WAN allowances.
 
 ## Addressing in short
 
@@ -48,12 +32,19 @@ The second octet is the site. The third octet is the VLAN.
 - VLAN 10 Users
 - VLAN 20 Servers
 - VLAN 30 Management
-- VLAN 99 Guest, HQ only in this set
+- VLAN 40 Transit, HQ only
+- VLAN 50 DMZ, HQ only
+- VLAN 99 Guest, HQ only
 
 Tunnel transit networks:
 
 - HQ to BR1: 10.255.0.0/30
 - HQ to BR2: 10.255.0.4/30
+
+Other links:
+
+- HQ-R1 to HQ-CORE1: 10.255.1.0/30
+- HQ-FW1 to HQ-FW2 sync: 10.255.1.4/30
 
 ## IPsec approach
 
@@ -65,31 +56,13 @@ key goes. Real keys stay outside this repo.
 
 ## Load order
 
-For the Dec 2 session:
-
-1. Check the GNS3 project opens and match it against the
-   assumption above. Stop and rework if the topology differs.
-2. Load the VLAN and interface parts first. Check trunks and
-   gateways before any routing goes on.
-3. Load OSPF. Check neighbors and routes.
-4. Load the pfSense rules. Check the rule order after loading.
-5. Confirm the DNS and DHCP choice before turning scopes on.
-
-For the Dec 7 session:
-
-1. Load the IPsec parts on HQ, then BR1, then BR2.
-2. Bring up one tunnel at a time. HQ to BR1 first.
-3. Run OSPF over the tunnels and check routes again.
-4. Work through `../testing/verification-checklist.md` in
-   order and record what I actually see.
+I build the design on Linux, so these files are not loaded as they
+are. The build order is in [gns3-build.md](../docs/gns3-build.md)
+and the checks are in
+[verification-plan.md](../docs/verification-plan.md).
 
 ## Not in this set
 
-- No BGP or dual ISP config. The draft left that for after
-  OSPF and the tunnels work.
-- No pfSense HA pair config. One firewall per site first.
-- No AWS site. The draft left AWS out on purpose for the
-  first build.
-- No DNS or DHCP server config file. The pfSense choice is
-  an assumption above, and the scopes still need writing in
-  session once the choice is confirmed.
+- No BGP or dual ISP config.
+- No AWS site.
+- No internet next hop on HQ-R1. The placeholder is still there.

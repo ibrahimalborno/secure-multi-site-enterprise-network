@@ -1,0 +1,987 @@
+{
+  "project": "Secure Multi-Site Enterprise Network",
+  "sites": [
+    "HQ",
+    "BR1",
+    "BR2"
+  ],
+  "devices": [
+    {
+      "name": "HQ-R1",
+      "site": "HQ",
+      "role": "Edge router",
+      "kind": "router",
+      "stage": 1,
+      "config": "hq-router.cfg",
+      "addresses": {
+        "GigabitEthernet0/0": "198.51.100.1/30",
+        "GigabitEthernet0/1": "198.51.100.5/30",
+        "Tunnel0": "10.255.0.1/30",
+        "Tunnel1": "10.255.0.5/30",
+        "GigabitEthernet0/2": "10.255.1.1/30"
+      },
+      "vlan": null,
+      "draft": true
+    },
+    {
+      "name": "HQ-CORE1",
+      "site": "HQ",
+      "role": "Layer 3 core",
+      "kind": "layer3",
+      "stage": 1,
+      "config": "hq-core1.cfg",
+      "addresses": {
+        "GigabitEthernet0/0": "10.255.1.2/30",
+        "Vlan10": "10.10.10.1/24",
+        "Vlan20": "10.10.20.1/24",
+        "Vlan30": "10.10.30.1/24",
+        "Vlan40": "10.10.40.2/24",
+        "Vlan99": "10.10.99.1/24"
+      },
+      "vlan": null,
+      "draft": true
+    },
+    {
+      "name": "HQ-FW1",
+      "site": "HQ",
+      "role": "Primary pfSense",
+      "kind": "firewall",
+      "stage": 1,
+      "config": "hq-fw1.cfg",
+      "addresses": {
+        "inside": "10.10.40.3/24",
+        "dmz": "10.10.50.2/24",
+        "sync": "10.255.1.5/30"
+      },
+      "vlan": null,
+      "draft": true
+    },
+    {
+      "name": "HQ-FW2",
+      "site": "HQ",
+      "role": "Secondary pfSense",
+      "kind": "firewall",
+      "stage": 1,
+      "config": "hq-fw2.cfg",
+      "addresses": {
+        "inside": "10.10.40.4/24",
+        "dmz": "10.10.50.3/24",
+        "sync": "10.255.1.6/30"
+      },
+      "vlan": null,
+      "draft": true
+    },
+    {
+      "name": "HQ-ACC1",
+      "site": "HQ",
+      "role": "Access switch",
+      "kind": "layer2",
+      "stage": 2,
+      "config": "hq-acc1.cfg",
+      "addresses": {},
+      "vlan": null,
+      "draft": true
+    },
+    {
+      "name": "HQ-ACC2",
+      "site": "HQ",
+      "role": "Access switch",
+      "kind": "layer2",
+      "stage": 2,
+      "config": "hq-acc2.cfg",
+      "addresses": {},
+      "vlan": null,
+      "draft": true
+    },
+    {
+      "name": "HQ-WEB1",
+      "site": "HQ",
+      "role": "Web server",
+      "kind": "server",
+      "stage": 2,
+      "config": "hq-web1.cfg",
+      "addresses": {
+        "data": "10.10.50.10/24"
+      },
+      "vlan": 50,
+      "draft": true
+    },
+    {
+      "name": "HQ-MAIL1",
+      "site": "HQ",
+      "role": "Mail server",
+      "kind": "server",
+      "stage": 2,
+      "config": "hq-mail1.cfg",
+      "addresses": {
+        "data": "10.10.50.20/24"
+      },
+      "vlan": 50,
+      "draft": true
+    },
+    {
+      "name": "HQ-DC1",
+      "site": "HQ",
+      "role": "Domain, DNS and DHCP server",
+      "kind": "server",
+      "stage": 2,
+      "config": "hq-dc1.cfg",
+      "addresses": {
+        "data": "10.10.20.10/24"
+      },
+      "vlan": 20,
+      "draft": true
+    },
+    {
+      "name": "HQ-FILE1",
+      "site": "HQ",
+      "role": "File server",
+      "kind": "server",
+      "stage": 2,
+      "config": "hq-file1.cfg",
+      "addresses": {
+        "data": "10.10.20.20/24"
+      },
+      "vlan": 20,
+      "draft": true
+    },
+    {
+      "name": "HQ-MON1",
+      "site": "HQ",
+      "role": "Suricata and Wazuh",
+      "kind": "server",
+      "stage": 2,
+      "config": "hq-mon1.cfg",
+      "addresses": {
+        "data": "10.10.20.30/24"
+      },
+      "vlan": 20,
+      "draft": true
+    },
+    {
+      "name": "BR1-R1",
+      "site": "BR1",
+      "role": "Branch router",
+      "kind": "router",
+      "stage": 3,
+      "config": "br1-router.cfg",
+      "addresses": {
+        "GigabitEthernet0/0": "198.51.100.2/30",
+        "Tunnel0": "10.255.0.2/30",
+        "GigabitEthernet0/2.10": "10.20.10.1/24",
+        "GigabitEthernet0/2.20": "10.20.20.1/24",
+        "GigabitEthernet0/2.30": "10.20.30.1/24"
+      },
+      "vlan": null,
+      "draft": true
+    },
+    {
+      "name": "BR1-SW1",
+      "site": "BR1",
+      "role": "Access and aggregation switch",
+      "kind": "layer2",
+      "stage": 3,
+      "config": "br1-sw1.cfg",
+      "addresses": {},
+      "vlan": null,
+      "draft": true
+    },
+    {
+      "name": "BR1-PC1",
+      "site": "BR1",
+      "role": "VPCS test PC",
+      "kind": "host",
+      "stage": 3,
+      "config": "br1-pc1.cfg",
+      "addresses": {
+        "data": "10.20.10.10/24"
+      },
+      "vlan": 10,
+      "draft": true
+    },
+    {
+      "name": "BR1-PC2",
+      "site": "BR1",
+      "role": "VPCS test PC",
+      "kind": "host",
+      "stage": 3,
+      "config": "br1-pc2.cfg",
+      "addresses": {
+        "data": "10.20.20.10/24"
+      },
+      "vlan": 20,
+      "draft": true
+    },
+    {
+      "name": "BR1-PC3",
+      "site": "BR1",
+      "role": "VPCS test PC",
+      "kind": "host",
+      "stage": 3,
+      "config": "br1-pc3.cfg",
+      "addresses": {
+        "data": "10.20.30.10/24"
+      },
+      "vlan": 30,
+      "draft": true
+    },
+    {
+      "name": "BR2-R1",
+      "site": "BR2",
+      "role": "Branch router",
+      "kind": "router",
+      "stage": 4,
+      "config": "br2-router.cfg",
+      "addresses": {
+        "GigabitEthernet0/0": "198.51.100.6/30",
+        "Tunnel0": "10.255.0.6/30",
+        "GigabitEthernet0/2.10": "10.30.10.1/24",
+        "GigabitEthernet0/2.20": "10.30.20.1/24",
+        "GigabitEthernet0/2.30": "10.30.30.1/24"
+      },
+      "vlan": null,
+      "draft": true
+    },
+    {
+      "name": "BR2-SW1",
+      "site": "BR2",
+      "role": "Access and aggregation switch",
+      "kind": "layer2",
+      "stage": 4,
+      "config": "br2-sw1.cfg",
+      "addresses": {},
+      "vlan": null,
+      "draft": true
+    },
+    {
+      "name": "BR2-PC1",
+      "site": "BR2",
+      "role": "VPCS test PC",
+      "kind": "host",
+      "stage": 4,
+      "config": "br2-pc1.cfg",
+      "addresses": {
+        "data": "10.30.10.10/24"
+      },
+      "vlan": 10,
+      "draft": true
+    },
+    {
+      "name": "BR2-PC2",
+      "site": "BR2",
+      "role": "VPCS test PC",
+      "kind": "host",
+      "stage": 4,
+      "config": "br2-pc2.cfg",
+      "addresses": {
+        "data": "10.30.20.10/24"
+      },
+      "vlan": 20,
+      "draft": true
+    },
+    {
+      "name": "BR2-PC3",
+      "site": "BR2",
+      "role": "VPCS test PC",
+      "kind": "host",
+      "stage": 4,
+      "config": "br2-pc3.cfg",
+      "addresses": {
+        "data": "10.30.30.10/24"
+      },
+      "vlan": 30,
+      "draft": true
+    }
+  ],
+  "vlans": [
+    {
+      "site": "HQ",
+      "id": 10,
+      "name": "Users",
+      "subnet": "10.10.10.0/24",
+      "gateway": "10.10.10.1",
+      "owner": "HQ-CORE1"
+    },
+    {
+      "site": "HQ",
+      "id": 20,
+      "name": "Servers",
+      "subnet": "10.10.20.0/24",
+      "gateway": "10.10.20.1",
+      "owner": "HQ-CORE1"
+    },
+    {
+      "site": "HQ",
+      "id": 30,
+      "name": "Management",
+      "subnet": "10.10.30.0/24",
+      "gateway": "10.10.30.1",
+      "owner": "HQ-CORE1"
+    },
+    {
+      "site": "HQ",
+      "id": 40,
+      "name": "Transit",
+      "subnet": "10.10.40.0/24",
+      "gateway": "10.10.40.1",
+      "owner": "HQ-FW1 + HQ-FW2"
+    },
+    {
+      "site": "HQ",
+      "id": 50,
+      "name": "DMZ",
+      "subnet": "10.10.50.0/24",
+      "gateway": "10.10.50.1",
+      "owner": "HQ-FW1 + HQ-FW2"
+    },
+    {
+      "site": "HQ",
+      "id": 99,
+      "name": "Guest",
+      "subnet": "10.10.99.0/24",
+      "gateway": "10.10.99.1",
+      "owner": "HQ-CORE1"
+    },
+    {
+      "site": "BR1",
+      "id": 10,
+      "name": "Users",
+      "subnet": "10.20.10.0/24",
+      "gateway": "10.20.10.1",
+      "owner": "BR1-R1"
+    },
+    {
+      "site": "BR1",
+      "id": 20,
+      "name": "Servers",
+      "subnet": "10.20.20.0/24",
+      "gateway": "10.20.20.1",
+      "owner": "BR1-R1"
+    },
+    {
+      "site": "BR1",
+      "id": 30,
+      "name": "Management",
+      "subnet": "10.20.30.0/24",
+      "gateway": "10.20.30.1",
+      "owner": "BR1-R1"
+    },
+    {
+      "site": "BR2",
+      "id": 10,
+      "name": "Users",
+      "subnet": "10.30.10.0/24",
+      "gateway": "10.30.10.1",
+      "owner": "BR2-R1"
+    },
+    {
+      "site": "BR2",
+      "id": 20,
+      "name": "Servers",
+      "subnet": "10.30.20.0/24",
+      "gateway": "10.30.20.1",
+      "owner": "BR2-R1"
+    },
+    {
+      "site": "BR2",
+      "id": 30,
+      "name": "Management",
+      "subnet": "10.30.30.0/24",
+      "gateway": "10.30.30.1",
+      "owner": "BR2-R1"
+    }
+  ],
+  "networks": [
+    {
+      "name": "Core uplink",
+      "subnet": "10.255.1.0/30"
+    },
+    {
+      "name": "HA sync",
+      "subnet": "10.255.1.4/30"
+    },
+    {
+      "name": "WAN BR1",
+      "subnet": "198.51.100.0/30"
+    },
+    {
+      "name": "Tunnel BR1",
+      "subnet": "10.255.0.0/30"
+    },
+    {
+      "name": "WAN BR2",
+      "subnet": "198.51.100.4/30"
+    },
+    {
+      "name": "Tunnel BR2",
+      "subnet": "10.255.0.4/30"
+    }
+  ],
+  "links": [
+    {
+      "ends": [
+        "HQ-R1",
+        "HQ-CORE1"
+      ],
+      "purpose": "Core uplink"
+    },
+    {
+      "ends": [
+        "HQ-CORE1",
+        "HQ-FW1"
+      ],
+      "purpose": "inside"
+    },
+    {
+      "ends": [
+        "HQ-CORE1",
+        "HQ-FW1"
+      ],
+      "purpose": "dmz"
+    },
+    {
+      "ends": [
+        "HQ-CORE1",
+        "HQ-FW2"
+      ],
+      "purpose": "inside"
+    },
+    {
+      "ends": [
+        "HQ-CORE1",
+        "HQ-FW2"
+      ],
+      "purpose": "dmz"
+    },
+    {
+      "ends": [
+        "HQ-FW1",
+        "HQ-FW2"
+      ],
+      "purpose": "Dedicated HA sync"
+    },
+    {
+      "ends": [
+        "HQ-CORE1",
+        "HQ-ACC1"
+      ],
+      "purpose": "802.1Q trunk"
+    },
+    {
+      "ends": [
+        "HQ-CORE1",
+        "HQ-ACC2"
+      ],
+      "purpose": "802.1Q trunk"
+    },
+    {
+      "ends": [
+        "HQ-ACC2",
+        "HQ-WEB1"
+      ],
+      "purpose": "Web server"
+    },
+    {
+      "ends": [
+        "HQ-ACC2",
+        "HQ-MAIL1"
+      ],
+      "purpose": "Mail server"
+    },
+    {
+      "ends": [
+        "HQ-ACC1",
+        "HQ-DC1"
+      ],
+      "purpose": "Domain, DNS and DHCP server"
+    },
+    {
+      "ends": [
+        "HQ-ACC1",
+        "HQ-FILE1"
+      ],
+      "purpose": "File server"
+    },
+    {
+      "ends": [
+        "HQ-ACC1",
+        "HQ-MON1"
+      ],
+      "purpose": "Suricata and Wazuh"
+    },
+    {
+      "ends": [
+        "HQ-ACC1",
+        "HQ-MON1"
+      ],
+      "purpose": "Passive SPAN"
+    },
+    {
+      "ends": [
+        "HQ-R1",
+        "BR1-R1"
+      ],
+      "purpose": "WAN peers only. Confirm direct cable or define intermediate links."
+    },
+    {
+      "ends": [
+        "BR1-R1",
+        "BR1-SW1"
+      ],
+      "purpose": "802.1Q trunk"
+    },
+    {
+      "ends": [
+        "BR1-SW1",
+        "BR1-PC1"
+      ],
+      "purpose": "Test PC"
+    },
+    {
+      "ends": [
+        "BR1-SW1",
+        "BR1-PC2"
+      ],
+      "purpose": "Test PC"
+    },
+    {
+      "ends": [
+        "BR1-SW1",
+        "BR1-PC3"
+      ],
+      "purpose": "Test PC"
+    },
+    {
+      "ends": [
+        "HQ-R1",
+        "BR2-R1"
+      ],
+      "purpose": "WAN peers only. Confirm direct cable or define intermediate links."
+    },
+    {
+      "ends": [
+        "BR2-R1",
+        "BR2-SW1"
+      ],
+      "purpose": "802.1Q trunk"
+    },
+    {
+      "ends": [
+        "BR2-SW1",
+        "BR2-PC1"
+      ],
+      "purpose": "Test PC"
+    },
+    {
+      "ends": [
+        "BR2-SW1",
+        "BR2-PC2"
+      ],
+      "purpose": "Test PC"
+    },
+    {
+      "ends": [
+        "BR2-SW1",
+        "BR2-PC3"
+      ],
+      "purpose": "Test PC"
+    }
+  ],
+  "tunnels": [
+    {
+      "ends": [
+        {
+          "device": "BR1-R1",
+          "site": "BR1",
+          "wan": "198.51.100.2",
+          "address": "10.255.0.2/30",
+          "subnets": [
+            "10.20.10.0/24",
+            "10.20.20.0/24",
+            "10.20.30.0/24"
+          ]
+        },
+        {
+          "device": "HQ-R1",
+          "site": "HQ",
+          "wan": "198.51.100.1",
+          "address": "10.255.0.1/30",
+          "subnets": [
+            "10.10.10.0/24",
+            "10.10.20.0/24",
+            "10.10.30.0/24",
+            "10.10.40.0/24",
+            "10.10.50.0/24"
+          ]
+        }
+      ]
+    },
+    {
+      "ends": [
+        {
+          "device": "BR2-R1",
+          "site": "BR2",
+          "wan": "198.51.100.6",
+          "address": "10.255.0.6/30",
+          "subnets": [
+            "10.30.10.0/24",
+            "10.30.20.0/24",
+            "10.30.30.0/24"
+          ]
+        },
+        {
+          "device": "HQ-R1",
+          "site": "HQ",
+          "wan": "198.51.100.5",
+          "address": "10.255.0.5/30",
+          "subnets": [
+            "10.10.10.0/24",
+            "10.10.20.0/24",
+            "10.10.30.0/24",
+            "10.10.40.0/24",
+            "10.10.50.0/24"
+          ]
+        }
+      ]
+    }
+  ],
+  "design_checks": [
+    {
+      "check": "Every device has a config with the same name",
+      "result": "Pass",
+      "detail": "21 devices, 21 config files"
+    },
+    {
+      "check": "The script can read every config line it needs",
+      "result": "Pass",
+      "detail": "No unknown top-level lines"
+    },
+    {
+      "check": "VLAN IDs and names match in both directions",
+      "result": "Pass",
+      "detail": "12 site VLANs match"
+    },
+    {
+      "check": "No two subnets overlap",
+      "result": "Pass",
+      "detail": "18 subnets compared"
+    },
+    {
+      "check": "Every VLAN has a gateway and its owner holds that address",
+      "result": "Pass",
+      "detail": "12 gateways found in the configs"
+    },
+    {
+      "check": "OSPF network statements cover the planned subnets",
+      "result": "Pass",
+      "detail": "17 statements on 4 routers"
+    },
+    {
+      "check": "VPN peers name each other and their addresses match",
+      "result": "Pass",
+      "detail": "2 tunnels"
+    },
+    {
+      "check": "Host addresses fit their VLAN and none repeat",
+      "result": "Pass",
+      "detail": "38 addresses"
+    },
+    {
+      "check": "Links use real ports with matching VLANs",
+      "result": "Pass",
+      "detail": "24 links"
+    },
+    {
+      "check": "DHCP scopes and DNS records fit the plan",
+      "result": "Pass",
+      "detail": "4 scopes, 2 records"
+    },
+    {
+      "check": "The firewall pair agrees on its peer and virtual addresses",
+      "result": "Pass",
+      "detail": "HQ-FW1 and HQ-FW2"
+    }
+  ],
+  "live_checks": [
+    {
+      "id": "C1",
+      "stage": "Stage 1: HQ core",
+      "check": "Core uplink answers",
+      "command": "`ip netns exec HQ-R1 ping -c 3 10.255.1.2`",
+      "expect": "3 of 3 replies",
+      "result": null
+    },
+    {
+      "id": "C2",
+      "stage": "Stage 1: HQ core",
+      "check": "OSPF between HQ-R1 and HQ-CORE1",
+      "command": "`ip netns exec HQ-R1 vtysh -N HQ-R1 -c 'show ip ospf neighbor'`",
+      "expect": "4.4.4.4 in Full state",
+      "result": null
+    },
+    {
+      "id": "C3",
+      "stage": "Stage 1: HQ core",
+      "check": "HQ-R1 learns every HQ subnet",
+      "command": "`ip -n HQ-R1 route`",
+      "expect": "Six HQ /24 routes via 10.255.1.2",
+      "result": null
+    },
+    {
+      "id": "C4",
+      "stage": "Stage 1: HQ core",
+      "check": "Only one firewall holds the virtual addresses",
+      "command": "`ip -n HQ-FW1 -br addr` and the same on HQ-FW2",
+      "expect": "10.10.40.1 and 10.10.50.1 on HQ-FW1 only",
+      "result": null
+    },
+    {
+      "id": "C5",
+      "stage": "Stage 1: HQ core",
+      "check": "Firewall pair in sync",
+      "command": "`ip netns exec HQ-FW2 conntrack -L -p tcp --dport 443` during an open session",
+      "expect": "The same session listed on both firewalls",
+      "result": null
+    },
+    {
+      "id": "C6",
+      "stage": "Stage 1: HQ core",
+      "check": "Failover",
+      "command": "Stop keepalived on HQ-FW1, then fetch the web page from HQ Users",
+      "expect": "Both virtual addresses move to HQ-FW2 and the page still loads",
+      "result": null
+    },
+    {
+      "id": "C7",
+      "stage": "Stage 1: HQ core",
+      "check": "Recovery after failover",
+      "command": "Start keepalived on HQ-FW1 again",
+      "expect": "Both virtual addresses return to HQ-FW1",
+      "result": null
+    },
+    {
+      "id": "H1",
+      "stage": "Stage 2: HQ access and services",
+      "check": "Every HQ device exists",
+      "command": "`ip netns list`",
+      "expect": "11 HQ names",
+      "result": null
+    },
+    {
+      "id": "H2",
+      "stage": "Stage 2: HQ access and services",
+      "check": "Every HQ host reaches its gateway",
+      "command": "`ip netns exec HQ-DC1 ping -c 3 10.10.20.1` and the same on the other hosts",
+      "expect": "3 of 3 replies each",
+      "result": null
+    },
+    {
+      "id": "H3",
+      "stage": "Stage 2: HQ access and services",
+      "check": "DHCP leases for all four HQ scopes",
+      "command": "`udhcpc -i data -n -q` on a temporary client in VLANs 10, 20, 30 and 99",
+      "expect": "One lease from each scope",
+      "result": null
+    },
+    {
+      "id": "H4",
+      "stage": "Stage 2: HQ access and services",
+      "check": "DNS answers from HQ Users",
+      "command": "`dig @10.10.20.10 web.lab.local A`",
+      "expect": "10.10.50.10",
+      "result": null
+    },
+    {
+      "id": "H5",
+      "stage": "Stage 2: HQ access and services",
+      "check": "Users reach the DMZ web server",
+      "command": "`curl https://web.lab.local/` from HQ Users",
+      "expect": "HTTP 200",
+      "result": null
+    },
+    {
+      "id": "H6",
+      "stage": "Stage 2: HQ access and services",
+      "check": "Users reach the DMZ mail server",
+      "command": "SMTP EHLO to 10.10.50.20 port 25 from HQ Users",
+      "expect": "Code 250",
+      "result": null
+    },
+    {
+      "id": "H7",
+      "stage": "Stage 2: HQ access and services",
+      "check": "Users open the file share",
+      "command": "`smbclient -N //10.10.20.20/share -c 'get readme.txt'` from HQ Users",
+      "expect": "The file arrives and matches the original",
+      "result": null
+    },
+    {
+      "id": "H8",
+      "stage": "Stage 2: HQ access and services",
+      "check": "The file share is read-only",
+      "command": "`smbclient -N //10.10.20.20/share -c 'put test.txt'` from HQ Users",
+      "expect": "Access denied",
+      "result": null
+    },
+    {
+      "id": "H9",
+      "stage": "Stage 2: HQ access and services",
+      "check": "Users cannot reach Management",
+      "command": "TCP 22 to 10.10.30.1 from HQ Users",
+      "expect": "Timed out, drop counter rises",
+      "result": null
+    },
+    {
+      "id": "H10",
+      "stage": "Stage 2: HQ access and services",
+      "check": "Servers cannot start connections to Users",
+      "command": "TCP to a Users client from HQ-FILE1",
+      "expect": "Timed out, drop counter rises",
+      "result": null
+    },
+    {
+      "id": "H11",
+      "stage": "Stage 2: HQ access and services",
+      "check": "Guest gets DNS but no internal access",
+      "command": "`dig @10.10.20.10`, then TCP 443, 445 and 22 to HQ addresses from Guest",
+      "expect": "DNS answers, every other attempt times out",
+      "result": null
+    },
+    {
+      "id": "H12",
+      "stage": "Stage 2: HQ access and services",
+      "check": "DMZ cannot start connections inward",
+      "command": "TCP to 10.10.20.10 port 53 from HQ-WEB1",
+      "expect": "Timed out, drop counter rises",
+      "result": null
+    },
+    {
+      "id": "H13",
+      "stage": "Stage 2: HQ access and services",
+      "check": "DMZ port outside the rules is closed",
+      "command": "TCP 22 to 10.10.50.10 from HQ Users",
+      "expect": "Timed out",
+      "result": null
+    },
+    {
+      "id": "H14",
+      "stage": "Stage 2: HQ access and services",
+      "check": "Monitoring host sees mirrored traffic",
+      "command": "Ping 10.10.20.10 from HQ Users, then read the Suricata `fast.log` on HQ-MON1",
+      "expect": "One alert for each ping",
+      "result": null
+    },
+    {
+      "id": "H15",
+      "stage": "Stage 2: HQ access and services",
+      "check": "HQ comes back after a restart",
+      "command": "Restart the VM, then repeat C2, C4, H1 and H5",
+      "expect": "Same results with no manual steps",
+      "result": null
+    },
+    {
+      "id": "B1",
+      "stage": "Stage 3: Branch 1",
+      "check": "IPsec tunnel to HQ",
+      "command": "`swanctl --list-sas` for HQ-R1 and BR1-R1",
+      "expect": "One established IKEv2 association and one installed child on each side",
+      "result": null
+    },
+    {
+      "id": "B2",
+      "stage": "Stage 3: Branch 1",
+      "check": "OSPF over the tunnel",
+      "command": "`ip netns exec BR1-R1 vtysh -N BR1-R1 -c 'show ip ospf neighbor'`",
+      "expect": "1.1.1.1 in Full state",
+      "result": null
+    },
+    {
+      "id": "B3",
+      "stage": "Stage 3: Branch 1",
+      "check": "Every BR1 test PC reaches HQ",
+      "command": "`ip netns exec BR1-PC1 ping -c 3 10.10.20.10` and the same on PC2 and PC3",
+      "expect": "3 of 3 replies each",
+      "result": null
+    },
+    {
+      "id": "B4",
+      "stage": "Stage 3: Branch 1",
+      "check": "WAN traffic is encrypted",
+      "command": "`tcpdump -nn` on the BR1 WAN link during B3",
+      "expect": "ESP packets, no readable ping",
+      "result": null
+    },
+    {
+      "id": "B5",
+      "stage": "Stage 3: Branch 1",
+      "check": "BR1 Users use the HQ services",
+      "command": "DNS, HTTPS and the file share from BR1-PC1",
+      "expect": "All three work",
+      "result": null
+    },
+    {
+      "id": "B6",
+      "stage": "Stage 3: Branch 1",
+      "check": "BR1 Users cannot reach Management",
+      "command": "TCP 22 to 10.20.30.1 and 10.10.30.1 from BR1-PC1",
+      "expect": "Both time out",
+      "result": null
+    },
+    {
+      "id": "D1",
+      "stage": "Stage 4: Branch 2",
+      "check": "IPsec tunnel to HQ",
+      "command": "`swanctl --list-sas` for HQ-R1 and BR2-R1",
+      "expect": "One established IKEv2 association and one installed child on each side",
+      "result": null
+    },
+    {
+      "id": "D2",
+      "stage": "Stage 4: Branch 2",
+      "check": "OSPF over the tunnel",
+      "command": "`ip netns exec BR2-R1 vtysh -N BR2-R1 -c 'show ip ospf neighbor'`",
+      "expect": "1.1.1.1 in Full state",
+      "result": null
+    },
+    {
+      "id": "D3",
+      "stage": "Stage 4: Branch 2",
+      "check": "Every BR2 test PC reaches HQ",
+      "command": "`ip netns exec BR2-PC1 ping -c 3 10.10.20.10` and the same on PC2 and PC3",
+      "expect": "3 of 3 replies each",
+      "result": null
+    },
+    {
+      "id": "D4",
+      "stage": "Stage 4: Branch 2",
+      "check": "WAN traffic is encrypted",
+      "command": "`tcpdump -nn` on the BR2 WAN link during D3",
+      "expect": "ESP packets, no readable ping",
+      "result": null
+    },
+    {
+      "id": "D5",
+      "stage": "Stage 4: Branch 2",
+      "check": "BR2 Users use the HQ services",
+      "command": "DNS, HTTPS and the file share from BR2-PC1",
+      "expect": "All three work",
+      "result": null
+    },
+    {
+      "id": "D6",
+      "stage": "Stage 4: Branch 2",
+      "check": "BR2 Users cannot reach Management",
+      "command": "TCP 22 to 10.30.30.1 and 10.10.30.1 from BR2-PC1",
+      "expect": "Both time out",
+      "result": null
+    },
+    {
+      "id": "D7",
+      "stage": "Stage 4: Branch 2",
+      "check": "Both tunnels stay up together",
+      "command": "Repeat B2 while D2 passes",
+      "expect": "HQ-R1 shows 2.2.2.2 and 3.3.3.3 in Full state",
+      "result": null
+    }
+  ]
+}

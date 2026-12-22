@@ -10,17 +10,17 @@ pfSense reads rules top to bottom on each interface. First
 match wins. The order column below is the order I plan to
 enter them, and the order is part of the design.
 
-Assumption: DNS and DHCP sit on the site pfSense. That was
-the leaning in the draft. The choice is not confirmed yet.
-Rules 1 and 2 on the Users and Guest interfaces point DNS at
-the site pfSense for that reason. If DNS moves to a server
-in VLAN 20, those rules change.
+## Where these rules run
 
-This table is written for one site and applies at HQ, BR1,
-and BR2 with that site's own addresses. Guest rules apply at
-HQ only, because only HQ has VLAN 99 in the addressing plan.
-Replace "site" in the alias names with HQ, BR1, or BR2 when
-I enter the rules at each site.
+HQ-CORE1 routes between the HQ VLANs, so it applies the Users,
+Servers, Management and Guest tables. The Cisco form is in the
+access lists in `hq-core1.cfg`. HQ-FW1 and HQ-FW2 apply the DMZ
+table. The branches have no firewall in the device list, so each
+branch router applies that site's tables. DNS sits on HQ-DC1.
+
+These tables are written for one site and apply at HQ, BR1 and
+BR2 with that site's own addresses. Guest rules apply at HQ
+only. Transit and DMZ exist at HQ only.
 
 ## Aliases the rules depend on
 
@@ -33,6 +33,11 @@ below use these names and nothing else.
 | NET_SERVERS_SITE | Network | The site VLAN 20 network. HQ 10.10.20.0/24, BR1 10.20.20.0/24, BR2 10.30.20.0/24 |
 | NET_MGMT_SITE | Network | The site VLAN 30 network. HQ 10.10.30.0/24, BR1 10.20.30.0/24, BR2 10.30.30.0/24 |
 | NET_GUEST_HQ | Network | 10.10.99.0/24, HQ only |
+| HOST_DNS | Host | HQ-DC1, 10.10.20.10 |
+| HOST_FILE | Host | HQ-FILE1, 10.10.20.20 |
+| HOST_WEB | Host | HQ-WEB1, 10.10.50.10 |
+| HOST_MAIL | Host | HQ-MAIL1, 10.10.50.20 |
+| NET_SERVERS_OTHER | Network | The Servers networks at the other two sites |
 | NET_ALL_SITES | Network | 10.10.0.0/16, 10.20.0.0/16, 10.30.0.0/16 |
 | NET_PRIVATE_ALL | Network | 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 |
 | HOST_PFSENSE_SITE | Host | The site pfSense address in each VLAN it serves. Set in session, the interface addresses are not settled yet |
@@ -48,7 +53,8 @@ below use these names and nothing else.
 |---|---|---|---|---|---|
 | 1 | Pass | NET_MGMT_SITE | HOSTS_DEVICE_MGMT_SITE | PORTS_MGMT | No |
 | 2 | Pass | NET_MGMT_SITE | HOST_PFSENSE_SITE | PORTS_MGMT | No |
-| 3 | Block | Any | Any | Any | Yes |
+| 3 | Pass | NET_MGMT_SITE | HOST_DNS | ICMP echo | No |
+| 4 | Block | Any | Any | Any | Yes |
 
 Note: no rule on any other interface in this set opens the
 device management addresses. Management access starts from
@@ -59,25 +65,25 @@ design draft.
 
 | Order | Action | Source | Destination | Port | Log |
 |---|---|---|---|---|---|
-| 1 | Pass | NET_USERS_SITE | HOST_PFSENSE_SITE | PORTS_DNS | No |
-| 2 | Pass | NET_USERS_SITE | NET_SERVERS_SITE | PORTS_DNS | No |
-| 3 | Pass | NET_USERS_SITE | NET_SERVERS_SITE | 443 | No |
-| 4 | Block | NET_USERS_SITE | NET_MGMT_SITE | Any | Yes |
-| 5 | Block | NET_USERS_SITE | NET_GUEST_HQ | Any | No |
-| 6 | Pass | NET_USERS_SITE | Any, not NET_PRIVATE_ALL | PORTS_WEB | No |
-| 7 | Pass | NET_USERS_SITE | NET_ALL_SITES | Any | No |
-| 8 | Block | Any | Any | Any | Yes |
+| 1 | Pass | NET_USERS_SITE | HOST_DNS | PORTS_DNS | No |
+| 2 | Pass | NET_USERS_SITE | HOST_DNS | ICMP echo | No |
+| 3 | Pass | NET_USERS_SITE | HQ Servers | 443 | No |
+| 4 | Pass | NET_USERS_SITE | HOST_FILE | 445 | No |
+| 5 | Pass | NET_USERS_SITE | HOST_WEB | 443 | No |
+| 6 | Pass | NET_USERS_SITE | HOST_MAIL | 25 | No |
+| 7 | Pass | NET_USERS_SITE | NET_SERVERS_OTHER | Any | No |
+| 8 | Block | NET_USERS_SITE | NET_PRIVATE_ALL | Any | Yes |
+| 9 | Pass | NET_USERS_SITE | Any, not NET_PRIVATE_ALL | PORTS_WEB | No |
+| 10 | Block | Any | Any | Any | Yes |
 
 Notes:
 
-- Rule 5 applies at HQ only. The branches have no guest VLAN.
-- Rule 7 covers user traffic to the other sites over the
-  tunnels. I put it after the management block on purpose.
-  If I find in session that it is too wide, I will narrow it
-  to the server networks at the other sites and note why.
-- The draft said start with DNS and HTTPS to Servers and add
-  ports only as services exist. I kept the server allows to
-  those two.
+- Rule 7 used to allow every network at the other sites. That
+  let Users reach the branch Management networks. I narrowed it
+  to the Servers networks.
+- Traffic from a branch to HQ is filtered again when it reaches
+  HQ-CORE1, with rules 1 to 6 only.
+- I opened 445 to HQ-FILE1 because the file share now exists.
 
 ## Servers interface (VLAN 20)
 
@@ -85,8 +91,11 @@ Notes:
 |---|---|---|---|---|---|
 | 1 | Block | NET_SERVERS_SITE | NET_USERS_SITE | Any | Yes |
 | 2 | Block | NET_SERVERS_SITE | NET_MGMT_SITE | Any | Yes |
-| 3 | Pass | NET_SERVERS_SITE | Any, not NET_PRIVATE_ALL | PORTS_WEB | Yes |
-| 4 | Block | Any | Any | Any | Yes |
+| 3 | Pass | NET_SERVERS_SITE | HOST_WEB, HOST_MAIL | 443, 25 | No |
+| 4 | Pass | NET_SERVERS_SITE | HOST_DNS | PORTS_DNS, ICMP echo | No |
+| 5 | Block | NET_SERVERS_SITE | NET_PRIVATE_ALL | Any | Yes |
+| 6 | Pass | NET_SERVERS_SITE | Any, not NET_PRIVATE_ALL | PORTS_WEB | Yes |
+| 7 | Block | Any | Any | Any | Yes |
 
 Notes:
 
@@ -96,7 +105,7 @@ Notes:
 - Rule 1 blocks servers starting new connections to Users.
   If a real service needs to reach Users, I will add one
   narrow pass rule above rule 1 for that service only.
-- Rule 3 is internet access for updates only. I set log to
+- Rule 6 is internet access for updates only. I set log to
   Yes at first so I can see what the servers ask for, the
   same as the draft said.
 
@@ -104,7 +113,7 @@ Notes:
 
 | Order | Action | Source | Destination | Port | Log |
 |---|---|---|---|---|---|
-| 1 | Pass | NET_GUEST_HQ | HOST_PFSENSE_SITE | PORTS_DNS | No |
+| 1 | Pass | NET_GUEST_HQ | HOST_DNS | PORTS_DNS | No |
 | 2 | Block | NET_GUEST_HQ | NET_PRIVATE_ALL | Any | Yes |
 | 3 | Pass | NET_GUEST_HQ | Any, not NET_PRIVATE_ALL | PORTS_WEB | No |
 | 4 | Block | Any | Any | Any | Yes |
@@ -112,6 +121,18 @@ Notes:
 Note: blocking 10.0.0.0/8 in rule 2 covers every site
 network in this plan, since all of them are 10.x networks.
 The wider private list in the alias covers the rest.
+
+## DMZ interface (VLAN 50, HQ firewall pair)
+
+| Order | Action | Source | Destination | Port | Log |
+|---|---|---|---|---|---|
+| 1 | Pass | Users at all sites, HQ Servers | HOST_WEB | 443 | No |
+| 2 | Pass | Users at all sites, HQ Servers | HOST_MAIL | 25 | No |
+| 3 | Block | DMZ | Any | Any | Yes |
+| 4 | Block | Any | Any | Any | Yes |
+
+Note: the DMZ servers never start a connection into the network.
+Replies to allowed connections pass on the state.
 
 ## WAN interface
 

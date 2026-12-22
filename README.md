@@ -50,7 +50,8 @@ recovery.
 - Build a simulated company network with Headquarters, Branch Office 1,
   Branch Office 2, and an AWS environment.
 - Segment each site with VLANs and a structured IP addressing plan.
-- Run DNS and DHCP services at each site as part of the site design.
+- Run DNS and DHCP from the HQ server. The branch test PCs use static
+  addresses.
 - Run OSPF for internal routing between sites and segments.
 - Run BGP at the edge with two ISPs.
 - Enforce firewall zones and policies between segments and sites.
@@ -75,7 +76,7 @@ recovery.
 | Routing              | OSPF (internal), BGP (edge, dual ISP)               |
 | Firewall             | pfSense, HA pair, zones and policy                  |
 | Switching / VLANs    | Managed switching / virtual switching, 802.1Q VLANs |
-| Services             | DNS, DHCP (per site)                                |
+| Services             | DNS, DHCP, web, mail and file share at HQ           |
 | VPN                  | Site-to-site IPsec                                  |
 | Addressing           | IPv4 subnetting, NAT/PAT                            |
 | Security monitoring  | Suricata (IDS), Wazuh, centralized logging          |
@@ -91,11 +92,19 @@ I wrote the following VLANs into the draft configs.
 
 | Site | VLANs |
 | --- | --- |
-| Headquarters (HQ) | 10 Users, 20 Servers, 30 Management, 99 Guest |
+| Headquarters (HQ) | 10 Users, 20 Servers, 30 Management, 40 Transit, 50 DMZ, 99 Guest |
 | Branch Office 1 (BR1) | 10 Users, 20 Servers, 30 Management |
 | Branch Office 2 (BR2) | 10 Users, 20 Servers, 30 Management |
 
-[Design decisions](docs/design-decisions.md) · [Verification plan](docs/verification-plan.md)
+The design has 21 devices, and each one has a file in `configs/`.
+
+| Site | Devices |
+| --- | --- |
+| HQ (11) | HQ-R1 edge router, HQ-CORE1 core switch, HQ-FW1 and HQ-FW2 firewall pair, HQ-ACC1 and HQ-ACC2 access switches, HQ-WEB1, HQ-MAIL1, HQ-DC1, HQ-FILE1, HQ-MON1 |
+| BR1 (5) | BR1-R1 router, BR1-SW1 switch, BR1-PC1, BR1-PC2 and BR1-PC3 test PCs |
+| BR2 (5) | BR2-R1 router, BR2-SW1 switch, BR2-PC1, BR2-PC2 and BR2-PC3 test PCs |
+
+[Validation report](docs/validation-report.md) · [Design decisions](docs/design-decisions.md) · [Verification plan](docs/verification-plan.md)
 
 The diagram below shows the target architecture. Detailed design
 documents will live in `architecture/`.
@@ -196,8 +205,11 @@ is recovered. Packet captures from the run are attached as evidence.
 ```
 secure-multisite-enterprise-network/
 ├── README.md
-├── PORTFOLIO_NOTES.md
 ├── architecture/         (site layout, addressing plan, routing design)
+├── docs/                 (decisions, verification plan, build notes)
+├── scripts/              (design validator)
+├── site/                 (web app for the design)
+├── evidence/             (saved command output from the lab)
 ├── configs/              (device and firewall configurations)
 ├── automation/           (Ansible playbooks and related files)
 ├── monitoring/           (Suricata and Wazuh setup and rules)
