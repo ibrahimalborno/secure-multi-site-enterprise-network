@@ -1,27 +1,4 @@
-#!/bin/bash
-# Run the HQ checks from docs/verification-plan.md and save every output.
-set -uo pipefail
-here=$(cd "$(dirname "$0")" && pwd)
-out=/var/lib/multisite/results/$(date -u +%Y%m%dT%H%M%SZ)
-mkdir -p "$out"
-s=/var/lib/multisite
-d=/run/multisite-services
-in_ns(){ ip netns exec "$@"; }
-# log NAME COMMAND... saves the command, the time and the output.
-log(){ local f="$out/$1.log"; shift; { echo "\$ $*"; date -u; "$@"; local rc=$?; echo "exit=$rc"; return $rc; } >>"$f" 2>&1; }
-verdict(){ if [ "$2" = 0 ]; then echo "$1 pass"; else echo "$1 FAIL"; fi | tee -a "$out/summary.txt"; }
-drops(){ in_ns "$1" nft -j list counter inet lab "$2" | python3 -c 'import json,sys;print(next(x["counter"]["packets"] for x in json.load(sys.stdin)["nftables"] if "counter" in x))'; }
-blocked(){ # ID CLIENT HOST PORT FIREWALL COUNTER
- local a b
- a=$(drops "$5" "$6")
- log "$1" in_ns "$2" python3 "$here/probe.py" "$3" "$4" || return 1
- b=$(drops "$5" "$6")
- echo "$6 on $5: $a before, $b after" >>"$out/$1.log"
- [ "$b" -gt "$a" ]
-}
-vips(){ ip -n "$1" -br addr | grep -oE '10\.10\.(40|50)\.1/' | wc -l; }
-wait_vips(){ local i; for i in $(seq 20); do [ "$(vips "$1")" = 2 ] && [ "$(vips "$2")" = 0 ] && return 0; sleep 1; done; return 1; }
-
+# HQ checks from docs/verification-plan.md. check.sh runs this file.
 for i in $(seq 60); do
  [ "$(ip -n HQ-R1 route | grep -c 'via 10.255.1.2')" -ge 6 ] && break
  sleep 1
@@ -111,16 +88,11 @@ wait $session || r=1
 grep -q '^after 250' "$out/C6-session.log" || r=1
 rm -f "$flag"
 verdict C6 $r
-in_ns HQ-FW1 keepalived -P -p /run/HQ-FW1/main.pid -r /run/HQ-FW1/vrrp.pid -f /run/HQ-FW1/keep.conf
+for i in $(seq 10); do systemctl is-active -q lab-vrrp-HQ-FW1 || break; sleep 1; done
+bash "$here/keep.sh" HQ-FW1
 wait_vips HQ-FW1 HQ-FW2; r=$?
 log C7 ip -n HQ-FW1 -br addr; log C7 ip -n HQ-FW2 -br addr
 log C7 in_ns $u "${get[@]}" || r=1
 verdict C7 $r
 
 for v in 10 20 30 99; do ip netns del "client$v"; done
-in_ns HQ-CORE1 nft list ruleset >"$out/HQ-CORE1-rules.txt"
-in_ns HQ-FW1 nft list ruleset >"$out/HQ-FW1-rules.txt"
-{ uptime -s; free -m; systemctl list-units --no-pager 'lab-*' multisite-lab; } >"$out/vm.txt" 2>&1
-chmod -R a+rX /var/lib/multisite/results
-echo "Saved in $out"
-! grep -q FAIL "$out/summary.txt"

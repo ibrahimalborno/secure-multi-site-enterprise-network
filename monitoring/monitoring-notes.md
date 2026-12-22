@@ -1,15 +1,15 @@
-Draft written Nov 28, 2026. Not loaded, not verified.
+Draft written Nov 28, 2026. Updated Dec 22, 2026.
 
 # Monitoring notes
 
-Update, Dec 22, 2026: I build Suricata only. Wazuh stays a plan
-because its manager needs more memory than the lab VM has.
+Update, Dec 22, 2026: Suricata runs on HQ-MON1 and watches the
+HQ-ACC1 trunk. Its alerts passed check H14. Wazuh stays a plan
+because its manager needs more memory than the lab VM has. I use
+rsyslog on HQ-MON1 for the logs instead. The routers and firewalls
+send blocked traffic, failover changes and tunnel events to UDP 514.
+Checks L1 to L4 in the verification plan cover it.
 
-These are notes on how Suricata and Wazuh would sit on this
-network. Nothing here is running. I have not installed
-either tool on this network, and I have not collected any
-logs from it. I will settle the open points in the build
-sessions.
+The rest of this file is my original plan from November.
 
 ## Placement
 

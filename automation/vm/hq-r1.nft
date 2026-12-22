@@ -1,0 +1,16 @@
+# HQ-R1 WAN rules. Only the two branch routers may reach the tunnel ports.
+table inet lab {
+ counter wan_drop {}
+ chain input {
+  type filter hook input priority 0; policy accept;
+  iifname "wan1" ip saddr 198.51.100.2 udp dport { 500, 4500 } accept
+  iifname "wan1" ip saddr 198.51.100.2 ip protocol esp accept
+  iifname "wan2" ip saddr 198.51.100.6 udp dport { 500, 4500 } accept
+  iifname "wan2" ip saddr 198.51.100.6 ip protocol esp accept
+  iifname { "wan1", "wan2" } counter name wan_drop log prefix "wan-drop " group 1 drop
+ }
+ chain forward {
+  type filter hook forward priority 0; policy accept;
+  iifname { "wan1", "wan2" } counter name wan_drop log prefix "wan-drop " group 1 drop
+ }
+}

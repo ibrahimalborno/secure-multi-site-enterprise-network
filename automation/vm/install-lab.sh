@@ -7,11 +7,14 @@ echo '1. Installing packages'
 export DEBIAN_FRONTEND=noninteractive
 systemctl mask smbd nmbd winbind samba-ad-dc >/dev/null 2>&1 || true
 apt-get install -y -q --no-install-recommends frr keepalived conntrackd conntrack nftables tcpdump \
- dnsmasq-base python3-aiosmtpd udhcpc suricata samba smbclient bind9-dnsutils >/var/tmp/multisite-packages.log 2>&1
-systemctl disable --now frr keepalived conntrackd suricata >/dev/null 2>&1
+ dnsmasq-base python3-aiosmtpd udhcpc suricata samba smbclient bind9-dnsutils \
+ charon-systemd strongswan-swanctl ulogd2 rsyslog >/var/tmp/multisite-packages.log 2>&1
+for u in frr keepalived conntrackd suricata strongswan ulogd2; do systemctl disable --now "$u" >/dev/null 2>&1 || true; done
 for f in *.sh; do bash -n "$f"; done
 nft -c -f hq-core1.nft
 nft -c -f hq-fw.nft
+nft -c -f hq-r1.nft
+sed -e 's/@SITE@/20/g; s/@OTHER@/30/g; s/@WAN@/wan1/g; s/@PEER@/198.51.100.1/g; s/@TUNNEL@/tunnel1/g' branch.nft | nft -c -f -
 install -d /var/lib/multisite/smb/private /var/lib/multisite/share /run/multisite-services/ncalrpc
 testparm -s hq-smb.conf >/dev/null 2>&1
 echo '2. Removing the old build'
@@ -46,7 +49,7 @@ ConditionPathExists=/var/lib/multisite/check-on-boot
 [Service]
 Type=oneshot
 ExecStartPre=/bin/rm -f /var/lib/multisite/check-on-boot
-ExecStart=/bin/bash $lib/hq-check.sh
+ExecStart=/bin/bash $lib/check.sh
 [Install]
 WantedBy=multi-user.target
 UNIT
@@ -63,8 +66,8 @@ echo '4. Starting the lab'
 systemctl start multisite-lab
 sleep 8
 echo '5. Checking'
-if bash "$lib/hq-check.sh"; then
- echo '6. Every HQ check passed. Restarting the VM to test automatic startup.'
+if bash "$lib/check.sh"; then
+ echo '6. Every check passed. Restarting the VM to test automatic startup.'
  touch /var/lib/multisite/check-on-boot
  systemctl reboot
 else

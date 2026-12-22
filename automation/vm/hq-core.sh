@@ -42,6 +42,7 @@ for i in 1 2; do
 done
 ip -n $c route add 10.10.50.0/24 via 10.10.40.1
 ip netns exec $c nft -f "$here/hq-core1.nft"
+ip netns exec $r nft -f "$here/hq-r1.nft"
 for n in $r $c; do
  d=/etc/frr/$n
  install -d -o frr -g frr /run/frr/$n "$d"
@@ -59,6 +60,14 @@ router ospf
  no passive-interface $iface
  network 10.255.1.0/30 area 0
 EOF
+ if [ "$n" = "$r" ]; then
+  # The branch tunnels are added later by branch.sh.
+  for b in 1 2; do
+   sed -i "1i interface tunnel$b\n ip ospf network point-to-point\n!" "$d/ospfd.conf"
+   echo " no passive-interface tunnel$b" >> "$d/ospfd.conf"
+   echo " network 10.255.0.$((b*4-4))/30 area 0" >> "$d/ospfd.conf"
+  done
+ fi
  if [ "$n" = "$c" ]; then
   echo ' redistribute kernel' >> "$d/ospfd.conf"
   for v in 10 20 30 40 99; do echo " network 10.10.$v.0/24 area 0" >> "$d/ospfd.conf"; done
@@ -87,7 +96,7 @@ vrrp_instance LAB {
  }
 }
 EOF
- ip netns exec "$n" keepalived -P -p "$d/main.pid" -r "$d/vrrp.pid" -f "$d/keep.conf"
+ bash "$here/keep.sh" "$n"
  cat > "$d/ct.conf" <<EOF
 Sync {
  Mode FTFW {

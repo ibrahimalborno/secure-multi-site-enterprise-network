@@ -21,7 +21,7 @@ table inet lab {
   ct state invalid drop
   iifname "inside" oifname "dmz" ip saddr @clients ip daddr 10.10.50.10 tcp dport 443 accept
   iifname "inside" oifname "dmz" ip saddr @clients ip daddr 10.10.50.20 tcp dport 25 accept
-  iifname "dmz" counter name dmz_drop drop
-  counter name inside_drop
+  iifname "dmz" counter name dmz_drop log prefix "dmz-drop " group 1 drop
+  counter name inside_drop log prefix "inside-drop " group 1
  }
 }

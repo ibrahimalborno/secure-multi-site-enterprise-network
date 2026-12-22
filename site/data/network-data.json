@@ -982,6 +982,38 @@
       "command": "Repeat B2 while D2 passes",
       "expect": "HQ-R1 shows 2.2.2.2 and 3.3.3.3 in Full state",
       "result": null
+    },
+    {
+      "id": "L1",
+      "stage": "Central logging",
+      "check": "Every routing, firewall and monitoring device logs to HQ-MON1",
+      "command": "`ls -l /var/log/multisite` in the VM",
+      "expect": "One file with content for HQ-R1, HQ-CORE1, HQ-FW1, HQ-FW2, BR1-R1, BR2-R1 and HQ-MON1",
+      "result": null
+    },
+    {
+      "id": "L2",
+      "stage": "Central logging",
+      "check": "Blocked traffic is logged",
+      "command": "`grep users-drop` in the HQ-CORE1, BR1-R1 and BR2-R1 files",
+      "expect": "The blocked attempts from H9, B6 and D6",
+      "result": null
+    },
+    {
+      "id": "L3",
+      "stage": "Central logging",
+      "check": "Firewall failover is logged",
+      "command": "`grep -i 'master state'` in the HQ-FW1 and HQ-FW2 files",
+      "expect": "A state change on each firewall",
+      "result": null
+    },
+    {
+      "id": "L4",
+      "stage": "Central logging",
+      "check": "Tunnel events are logged",
+      "command": "`grep established` in the BR1-R1 and BR2-R1 files",
+      "expect": "A tunnel established message from each branch",
+      "result": null
     }
   ]
 }

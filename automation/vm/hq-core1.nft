@@ -29,6 +29,7 @@ table inet lab {
   iifname "br30" jump mgmt
   iifname "br99" jump guest
   iifname "edge" jump edge_in
+  iifname "br40" ip saddr { 10.10.40.3, 10.10.40.4 } ip daddr 10.10.20.30 udp dport 514 accept
   jump dropped
  }
  chain dns {
@@ -67,16 +68,17 @@ table inet lab {
   jump internet
  }
  chain edge_in {
+  ip saddr { 10.255.1.1, 10.255.0.2, 10.255.0.6 } ip daddr 10.10.20.30 udp dport 514 accept
   ip saddr { 10.20.10.0/24, 10.30.10.0/24 } jump hq_services
   ip saddr { 10.20.0.0/16, 10.30.0.0/16 } jump dns
   ip saddr { 10.20.0.0/16, 10.30.0.0/16 } ip daddr 10.10.20.10 icmp type echo-request accept
  }
  chain dropped {
-  iifname "br10" counter name users_drop drop
-  iifname "br20" counter name servers_drop drop
-  iifname "br30" counter name mgmt_drop drop
-  iifname "br99" counter name guest_drop drop
-  iifname "edge" counter name edge_drop drop
+  iifname "br10" counter name users_drop log prefix "users-drop " group 1 drop
+  iifname "br20" counter name servers_drop log prefix "servers-drop " group 1 drop
+  iifname "br30" counter name mgmt_drop log prefix "mgmt-drop " group 1 drop
+  iifname "br99" counter name guest_drop log prefix "guest-drop " group 1 drop
+  iifname "edge" counter name edge_drop log prefix "edge-drop " group 1 drop
   drop
  }
 }

@@ -134,6 +134,17 @@ The wider private list in the alias covers the rest.
 Note: the DMZ servers never start a connection into the network.
 Replies to allowed connections pass on the state.
 
+## Transit and firewall link (HQ-CORE1)
+
+| Order | Action | Source | Destination | Port | Log |
+|---|---|---|---|---|---|
+| 1 | Pass | HQ-R1, BR1-R1, BR2-R1, HQ-FW1, HQ-FW2 | HQ-MON1, 10.10.20.30 | UDP 514 | No |
+| 2 | Pass | Users at BR1 and BR2 | HQ services in Users rules 1 to 6 | As listed there | No |
+| 3 | Pass | BR1 and BR2 | HOST_DNS | PORTS_DNS, ICMP echo | No |
+| 4 | Block | Any | Any | Any | Yes |
+
+Note: rule 1 lets the devices send their logs to HQ-MON1.
+
 ## WAN interface
 
 | Order | Action | Source | Destination | Port / protocol | Log |

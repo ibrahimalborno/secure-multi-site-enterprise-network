@@ -61,6 +61,15 @@ I ran the HQ checks twice on 22 December 2026: [before a VM restart](../evidence
 | D6 | BR2 Users cannot reach Management | TCP 22 to 10.30.30.1 and 10.10.30.1 from BR2-PC1 | Both time out | [FILL FROM RUN] |
 | D7 | Both tunnels stay up together | Repeat B2 while D2 passes | HQ-R1 shows 2.2.2.2 and 3.3.3.3 in Full state | [FILL FROM RUN] |
 
+## Central logging
+
+| ID | Check | Command | Good output | Result |
+|---|---|---|---|---|
+| L1 | Every routing, firewall and monitoring device logs to HQ-MON1 | `ls -l /var/log/multisite` in the VM | One file with content for HQ-R1, HQ-CORE1, HQ-FW1, HQ-FW2, BR1-R1, BR2-R1 and HQ-MON1 | [FILL FROM RUN] |
+| L2 | Blocked traffic is logged | `grep users-drop` in the HQ-CORE1, BR1-R1 and BR2-R1 files | The blocked attempts from H9, B6 and D6 | [FILL FROM RUN] |
+| L3 | Firewall failover is logged | `grep -i 'master state'` in the HQ-FW1 and HQ-FW2 files | A state change on each firewall | [FILL FROM RUN] |
+| L4 | Tunnel events are logged | `grep established` in the BR1-R1 and BR2-R1 files | A tunnel established message from each branch | [FILL FROM RUN] |
+
 ## Earlier runs, 22 December 2026 UTC
 
 I ran a first version of the HQ build before I added the access rules and the file share. These results are from that version. The tables above are for the current version.

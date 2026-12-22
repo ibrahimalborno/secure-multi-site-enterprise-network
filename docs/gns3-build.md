@@ -25,7 +25,7 @@ The scripts are in [automation/vm](../automation/vm/). `install-lab.sh` does all
 
 1. It installs the free packages and checks the rule files.
 2. It removes the old build and installs the new one so it starts with the VM.
-3. It starts the lab and runs `hq-check.sh`, which saves the output of every check.
+3. It starts the lab and runs `check.sh`, which saves the output of every check.
 4. If every check passes, it restarts the VM and runs the checks once more. This shows whether anything still needs a manual step.
 
 `lab.sh up` builds the lab and `lab.sh down` removes it.
@@ -77,3 +77,5 @@ The next boot stalled at “Loading essential drivers” even with `nomodeset`. 
 The first two install attempts stopped before they changed the running lab. I had named a rule table `policy`, which is a reserved word in nftables. Then the file share test failed because its folders did not exist yet. I fixed both and ran `install-lab.sh` again.
 
 All 21 checks passed, and the VM restarted by itself with the new boot setting. HQ came back with no manual steps and all 21 checks passed again. I saved the output [before](../evidence/hq-02/) and [after](../evidence/hq-03/) the restart. The open mail session kept working when the standby firewall took over.
+
+I found a mistake after that run. The check script started keepalived on HQ-FW1 again inside its own job, and systemd stopped it when the job ended. HQ-FW2 then held the virtual addresses alone. The checks passed while they ran, but the pair had no spare afterwards. I changed the scripts so keepalived runs as its own service.

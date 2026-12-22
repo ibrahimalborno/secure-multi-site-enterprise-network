@@ -2,7 +2,7 @@
 
 `scripts/validate_design.py` writes this file. Pass means the design is consistent on paper. It does not mean the network ran.
 
-Design checks: 11 pass, 0 fail. Live checks: 22 recorded, 13 pending.
+Design checks: 11 pass, 0 fail. Live checks: 22 recorded, 17 pending.
 
 ## Design checks
 
@@ -61,3 +61,7 @@ These come from the [verification plan](verification-plan.md).
 | D5 | BR2 Users use the HQ services | Pending -- needs the live build |
 | D6 | BR2 Users cannot reach Management | Pending -- needs the live build |
 | D7 | Both tunnels stay up together | Pending -- needs the live build |
+| L1 | Every routing, firewall and monitoring device logs to HQ-MON1 | Pending -- needs the live build |
+| L2 | Blocked traffic is logged | Pending -- needs the live build |
+| L3 | Firewall failover is logged | Pending -- needs the live build |
+| L4 | Tunnel events are logged | Pending -- needs the live build |
