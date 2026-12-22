@@ -187,12 +187,17 @@ footer .again{order:-1;width:100%;font-weight:bold;font-size:clamp(56px,13.5vw,2
 footer .again:hover{color:var(--ink)}
 @media(max-width:800px){.caption{font-size:12px}.dock{font-size:14px}.dock a{padding:9px 11px}}
 
-#decisions.pinned{padding:0}
-.pinned .pin{position:sticky;top:0;min-height:100vh;padding:64px var(--edge) 30px;display:flex;flex-direction:column}
-.pinned .caption{margin-bottom:auto}
-.pinned h2{max-width:none;font-size:clamp(44px,min(6.4vw,11vh),110px);margin:24px 0 .3em}
-.pinned .cards{overflow:visible;width:max-content;margin-bottom:auto;padding-bottom:0;will-change:transform}
-.pinned .cards article{padding:26px;font-size:16px}
+.wheel{display:block;position:relative;overflow:clip;scroll-snap-type:none;padding:0;touch-action:pan-y;cursor:grab;user-select:none}
+.wheel:active{cursor:grabbing}
+.wheel article{position:absolute;top:24px;left:50%;width:min(82vw,430px);margin-left:calc(min(82vw,430px)/-2);will-change:transform}
+.wheel:focus-visible{outline-offset:-4px}
+.rim{position:absolute;left:50%}
+.rim svg{display:block;width:100%;height:100%}
+.rim circle{fill:none;stroke:#4a4a4a;stroke-width:4}
+.rim .dots{stroke:var(--hot);stroke-width:15;stroke-linecap:round}
+.spin{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.spin button{background:none;border:2px solid #777;border-radius:10px;color:#fff;font-weight:bold;font-size:16px;padding:10px 20px;min-width:92px}
+.spin button:hover{background:#fff;color:var(--ink)}
 .cover{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);visibility:hidden;overflow:hidden}
 .cover.on{visibility:visible}
 .cover i{background:var(--hot);margin-right:-2px;box-shadow:0 0 0 1px var(--hot);transform:translateY(101%)}
@@ -218,7 +223,6 @@ section{overflow-x:clip}
 .matrix button:hover{transform:scale(1.18)}
 .matrix .picked{animation:stamp .35s cubic-bezier(.2,1.7,.4,1)}
 .rack button{transition:transform .2s,background .2s}
-.cards article{transition:transform .2s ease-out}
 #steps li:before{transition:transform .3s}
 #steps li:hover:before{transform:scale(1.15) rotate(-7deg)}
 footer a{background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .25s}

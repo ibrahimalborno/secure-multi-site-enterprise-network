@@ -461,45 +461,114 @@ function ticker() {
   $('ticker').append(...[0, 1].map(() => el('div', {}, ...words.map(word => el('span', {}, word)))));
 }
 
-// On big screens the decisions hold still and scrolling down moves the cards sideways.
-function pin() {
-  const section = $('decisions'), list = $('decision-list'), frame = el('div', { className: 'pin' });
-  frame.append(...section.childNodes);
-  section.append(frame);
-  let far = 0;
-  const move = () => {
-    if (!far) return;
-    const part = Math.min(1, Math.max(0, -section.getBoundingClientRect().top / far));
-    list.style.transform = `translateX(${-part * far}px)`;
+// The decision cards sit on the rim of a big wheel that turns slowly by itself.
+function wheel() {
+  if (calm.matches) return;
+  const list = $('decision-list'), cards = [...list.children], count = cards.length, STEP = 14, SLOW = 1 / 11;
+  const rad = degrees => degrees * Math.PI / 180;
+  const rim = el('div', { className: 'rim', ariaHidden: 'true', innerHTML: '<svg><circle class="track"/><circle class="dots"/></svg>' });
+  const button = (text, label, action) => { const b = el('button', { type: 'button', ariaLabel: label }, text); b.addEventListener('click', action); return b; };
+  let turn = 0, speed = 0, goal = null, held = false, over = false, stopped = false, seen = false, last = 0, radius = 0, width = 0;
+  const go = to => { goal = to; speed = 0; };
+  const play = button('Pause', 'Pause the wheel', () => {
+    stopped = !stopped;
+    play.textContent = stopped ? 'Play' : 'Pause';
+    play.ariaLabel = `${play.textContent} the wheel`;
+  });
+  list.classList.add('wheel');
+  list.ariaLabel = 'Design decisions on a wheel. Use the left and right arrow keys to turn it.';
+  list.append(rim);
+  list.after(el('div', { className: 'spin' }, button('Back', 'Previous card', () => go(Math.round(goal ?? turn) - 1)), play, button('Next', 'Next card', () => go(Math.round(goal ?? turn) + 1))));
+  $('decisions').querySelector('.caption').children[1].textContent = 'Drag to spin';
+
+  const place = () => {
+    cards.forEach((card, i) => {
+      const away = ((i - turn + count / 2) % count + count) % count - count / 2, angle = away * STEP;
+      card.style.transform = `translate(${radius * Math.sin(rad(angle))}px, ${radius * (1 - Math.cos(rad(angle)))}px) rotate(${angle}deg) ${card.tilt || ''}`;
+      card.style.zIndex = 20 - Math.round(Math.abs(away) * 2);
+      card.away = away;
+    });
+    rim.style.transform = `rotate(${-turn * STEP}deg)`;
   };
   const measure = () => {
-    section.classList.remove('pinned');
-    section.style.height = list.style.transform = '';
-    far = 0;
-    if (calm.matches || innerWidth < 1050) return;
-    section.classList.add('pinned');
-    if (frame.scrollHeight > innerHeight + 1) return section.classList.remove('pinned');
-    list.scrollLeft = 0;
-    far = list.scrollWidth - innerWidth;
-    section.style.height = `${innerHeight + far}px`;
-    move();
+    cards.forEach(card => { card.style.height = ''; });
+    const tall = Math.max(...cards.map(card => card.offsetHeight));
+    // Far enough out that the bottom corners of two neighbours never touch.
+    radius = (cards[0].offsetWidth + 18) / (2 * Math.tan(rad(STEP / 2))) + tall / 2;
+    width = radius * Math.sin(rad(STEP));
+    cards.forEach(card => { card.style.height = `${tall}px`; });
+    list.style.height = `${tall + 130}px`;
+    const inner = radius - tall / 2 - 40;
+    Object.assign(rim.style, { width: `${inner * 2 + 40}px`, height: `${inner * 2 + 40}px`, top: `${24 + tall + 20}px`, marginLeft: `${-inner - 20}px` });
+    for (const circle of rim.querySelectorAll('circle')) for (const [key, value] of [['cx', inner + 20], ['cy', inner + 20], ['r', inner]]) circle.setAttribute(key, value);
+    rim.querySelector('.dots').setAttribute('stroke-dasharray', `0 ${2 * Math.PI * inner / 100}`);
+    place();
   };
-  const setUp = () => {
-    measure();
-    frame.querySelector('.caption').children[1].textContent = far ? 'Keep scrolling' : 'Scroll sideways';
+  const frame = now => {
+    const passed = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    const { top, bottom } = list.getBoundingClientRect();
+    if (bottom > 0 && top < innerHeight) {
+      // A push when it first comes into view, then it settles to its slow turn.
+      if (!seen) { seen = true; speed = 2.6; }
+      if (goal !== null) {
+        turn += (goal - turn) * Math.min(1, passed * 7);
+        if (Math.abs(goal - turn) < 0.002) { turn = goal; goal = null; }
+      } else if (!held) {
+        const wanted = stopped || over ? 0 : SLOW;
+        speed += (wanted - speed) * Math.min(1, passed * 2.2);
+        turn += speed * passed;
+      }
+      place();
+    }
+    requestAnimationFrame(frame);
   };
-  setUp();
-  addEventListener('resize', setUp);
-  addEventListener('scroll', move, { passive: true });
-  if (calm.matches) return;
-  for (const card of list.children) {
+
+  let startX = 0, startTurn = 0, moved = 0, trail = [];
+  list.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    held = true; goal = null; speed = 0; moved = 0;
+    startX = e.clientX; startTurn = turn; trail = [[e.timeStamp, turn]];
+  });
+  addEventListener('pointermove', e => {
+    if (!held) return;
+    moved = Math.max(moved, Math.abs(e.clientX - startX));
+    turn = startTurn - (e.clientX - startX) / width;
+    trail = [...trail.slice(-5), [e.timeStamp, turn]];
+  });
+  const drop = e => {
+    if (!held) return;
+    held = false;
+    const [[t0, a], [t1, b]] = [trail[0], trail.at(-1)];
+    if (moved > 6 && e.timeStamp - t1 < 80 && t1 > t0) speed = Math.max(-5, Math.min(5, (b - a) / (t1 - t0) * 1000));
+  };
+  addEventListener('pointerup', drop);
+  addEventListener('pointercancel', drop);
+  list.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    goal = null;
+    turn += e.deltaX / width;
+  }, { passive: false });
+  list.addEventListener('keydown', e => {
+    const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!way) return;
+    e.preventDefault();
+    go(Math.round(goal ?? turn) + way);
+  });
+  for (const card of cards) {
+    card.addEventListener('click', () => { if (moved <= 6) go(turn + card.away); });
+    card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') over = true; });
+    card.addEventListener('pointerleave', () => { over = false; card.tilt = ''; });
     card.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse') return;
-      const { left, top, width, height } = card.getBoundingClientRect();
-      card.style.transform = `perspective(900px) rotateX(${(0.5 - (e.clientY - top) / height) * 9}deg) rotateY(${((e.clientX - left) / width - 0.5) * 11}deg) translateY(-6px)`;
+      if (e.pointerType !== 'mouse' || held) return;
+      const { left, top, width: w, height: h } = card.getBoundingClientRect();
+      card.tilt = `perspective(900px) rotateX(${(0.5 - (e.clientY - top) / h) * 7}deg) rotateY(${((e.clientX - left) / w - 0.5) * 9}deg)`;
     });
-    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
   }
+  measure();
+  addEventListener('resize', measure);
+  requestAnimationFrame(frame);
 }
 
 // A label follows the mouse over anything that opens.
@@ -658,7 +727,6 @@ function motion() {
     enter(rack, [...rack.querySelectorAll('button')], { transform: `translateX(${i % 2 ? 110 : -110}%)` }, 75, { duration: 480 });
   });
   document.querySelectorAll('.tunnel').forEach(t => enter(t, [...t.querySelectorAll('div')], { transform: 'scale(.8)' }, 160, { easing: spring }));
-  enter($('decision-list'), [...$('decision-list').children], { transform: 'translateX(320px) rotate(7deg)' }, 100, { duration: 800 });
   [...$('steps').children].forEach(step => enter(step, [step], { transform: 'translateY(50px)' }, 0));
 }
 
@@ -670,7 +738,7 @@ readText('data/network-data.json').then(JSON.parse).then(data => {
   $('steps').append(...data.build_steps.map(step => el('li', {}, plain(step))));
   captions(data);
   ticker();
-  pin();
+  wheel();
   motion();
   dock();
   transitions();
