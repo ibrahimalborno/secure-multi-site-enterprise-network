@@ -19,9 +19,20 @@ I will run the network inside the guest. I will keep the VM management interface
 
 I will save each command and its observed output under `evidence/` and link it from the [verification plan](verification-plan.md). I will keep failed attempts and give any later attempt a new filename. Earlier GNS3 preflight records do not describe the VM network.
 
-## Run record
+## How to run it
 
-I have not run any network stage. I have not verified guest SSH or any lab service.
+The scripts are in [automation/vm](../automation/vm/). `install-lab.sh` does all of this in one go:
+
+1. It installs the free packages and checks the rule files.
+2. It removes the old build and installs the new one so it starts with the VM.
+3. It starts the lab and runs `hq-check.sh`, which saves the output of every check.
+4. If every check passes, it restarts the VM and runs the checks once more. This shows whether anything still needs a manual step.
+
+`lab.sh up` builds the lab and `lab.sh down` removes it.
+
+## Run record, first version
+
+This is the log of my first version. Some of its scripts are gone because `install-lab.sh` replaced them. The network stages start further down.
 
 I attached the Ubuntu Server 24.04.5 ISO after its SHA-256 matched the [Ubuntu release checksums](https://releases.ubuntu.com/24.04/SHA256SUMS). I set the initial allocation to 4 virtual CPUs, 3 GiB of RAM and a 64 GiB dynamically allocated disk. I left the guest powered off while waiting for enough host memory.
 
@@ -43,7 +54,7 @@ I stopped before Stage 2. The [Wazuh manager requirements](https://documentation
 
 ## Recovery before resizing
 
-I enabled multisite-core.service using [install-restore.sh](../automation/vm/install-restore.sh). I checked the service definition and matched the installed script hash to the script used for Stage 1. I took the VirtualBox snapshot HQ-core-before-resize. The service is meant to recreate the four namespaces on a fresh boot. It does not preserve TCP sessions. I have not yet verified recovery after reboot.
+I enabled multisite-core.service using install-restore.sh. I checked the service definition and matched the installed script hash to the script used for Stage 1. I took the VirtualBox snapshot HQ-core-before-resize. The service is meant to recreate the four namespaces on a fresh boot. It does not preserve TCP sessions. I have not yet verified recovery after reboot.
 
 ## Local resize and restart
 

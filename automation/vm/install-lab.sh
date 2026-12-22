@@ -1,0 +1,70 @@
+#!/bin/bash
+# Install the lab so it starts with the VM, build it, check it and restart once.
+set -euo pipefail
+cd "$(dirname "$0")"
+lib=/usr/local/lib/multisite
+echo '1. Installing packages'
+export DEBIAN_FRONTEND=noninteractive
+systemctl mask smbd nmbd winbind samba-ad-dc >/dev/null 2>&1 || true
+apt-get install -y -q --no-install-recommends frr keepalived conntrackd conntrack nftables tcpdump \
+ dnsmasq-base python3-aiosmtpd udhcpc suricata samba smbclient bind9-dnsutils >/var/tmp/multisite-packages.log 2>&1
+systemctl disable --now frr keepalived conntrackd suricata >/dev/null 2>&1
+for f in *.sh; do bash -n "$f"; done
+nft -c -f hq-core1.nft
+nft -c -f hq-fw.nft
+testparm -s hq-smb.conf >/dev/null 2>&1
+echo '2. Removing the old build'
+systemctl disable multisite-core >/dev/null 2>&1 || true
+bash lab.sh down
+systemctl stop multisite-core 2>/dev/null || true
+rm -f /etc/systemd/system/multisite-core.service /usr/local/sbin/multisite-core
+echo '3. Installing the new build'
+rm -rf "$lib"
+install -d "$lib" /var/lib/multisite/results
+install -m 755 ./*.sh ./*.py "$lib/"
+install -m 644 ./*.nft ./*.conf "$lib/"
+cat >/etc/systemd/system/multisite-lab.service <<UNIT
+[Unit]
+Description=Multi-site network lab
+After=network.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/bash $lib/lab.sh up
+ExecStop=/bin/bash $lib/lab.sh down
+TimeoutStartSec=180
+[Install]
+WantedBy=multi-user.target
+UNIT
+cat >/etc/systemd/system/multisite-check.service <<UNIT
+[Unit]
+Description=Check the lab once after a restart
+After=multisite-lab.service
+Requires=multisite-lab.service
+ConditionPathExists=/var/lib/multisite/check-on-boot
+[Service]
+Type=oneshot
+ExecStartPre=/bin/rm -f /var/lib/multisite/check-on-boot
+ExecStart=/bin/bash $lib/hq-check.sh
+[Install]
+WantedBy=multi-user.target
+UNIT
+# This VM hangs at the driver screen without nomodeset.
+if ! grep -q nomodeset /etc/default/grub; then
+ sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT="\(.*\)"/GRUB_CMDLINE_LINUX_DEFAULT="\1 nomodeset"/' /etc/default/grub
+ grep -q '^GRUB_CMDLINE_LINUX_DEFAULT=.*nomodeset' /etc/default/grub
+ update-grub >/dev/null 2>&1
+fi
+systemctl daemon-reload
+systemctl enable multisite-lab multisite-check >/dev/null 2>&1
+echo '4. Starting the lab'
+systemctl start multisite-lab
+sleep 8
+echo '5. Checking'
+if bash "$lib/hq-check.sh"; then
+ echo '6. Every HQ check passed. Restarting the VM to test automatic startup.'
+ touch /var/lib/multisite/check-on-boot
+ systemctl reboot
+else
+ echo 'Some checks failed. The VM stays on so I can look at the saved output.'
+fi

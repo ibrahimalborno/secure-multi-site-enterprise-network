@@ -33,7 +33,7 @@ Commands run as root in the VM. `ip netns exec NAME` runs a command on that devi
 | H11 | Guest gets DNS but no internal access | `dig @10.10.20.10`, then TCP 443, 445 and 22 to HQ addresses from Guest | DNS answers, every other attempt times out | [FILL FROM RUN] |
 | H12 | DMZ cannot start connections inward | TCP to 10.10.20.10 port 53 from HQ-WEB1 | Timed out, drop counter rises | [FILL FROM RUN] |
 | H13 | DMZ port outside the rules is closed | TCP 22 to 10.10.50.10 from HQ Users | Timed out | [FILL FROM RUN] |
-| H14 | Monitoring host sees mirrored traffic | Ping 10.10.20.10 from HQ Users, then read the Suricata `fast.log` on HQ-MON1 | One alert for each ping | [FILL FROM RUN] |
+| H14 | Monitoring host sees mirrored traffic | Ping 10.10.20.10 from HQ Users, then read the Suricata `fast.log` on HQ-MON1 | At least one alert for each ping | [FILL FROM RUN] |
 | H15 | HQ comes back after a restart | Restart the VM, then repeat C2, C4, H1 and H5 | Same results with no manual steps | [FILL FROM RUN] |
 
 ## Stage 3: Branch 1

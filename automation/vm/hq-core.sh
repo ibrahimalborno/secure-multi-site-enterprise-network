@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euxo pipefail
-# Mirror the routed uplink and VLANs in configs/hq-core1.cfg.
+# Build the routed uplink and VLANs in configs/hq-core1.cfg.
+here=$(cd "$(dirname "$0")" && pwd)
 r=HQ-R1
 c=HQ-CORE1
 for n in $r $c HQ-FW1 HQ-FW2; do
@@ -36,18 +37,11 @@ for i in 1 2; do
  ip -n $n addr add 10.10.50.$((i+1))/24 dev dmz
  ip -n $n addr add 10.255.1.$((i+4))/30 dev sync
  ip -n $n route add default via 10.10.40.2
- ip netns exec $n nft -f - <<'RULES'
-table inet lab {
- chain forward {
-  type filter hook forward priority 0; policy drop;
-  ct state established,related accept
-  iifname "inside" oifname "dmz" ip daddr 10.10.50.10 tcp dport 443 accept
-  iifname "inside" oifname "dmz" ip daddr 10.10.50.20 tcp dport 25 accept
- }
-}
-RULES
+ ip netns exec $n nft -f "$here/hq-fw.nft"
+ ip netns exec $n sysctl -qw net.netfilter.nf_conntrack_tcp_be_liberal=1
 done
 ip -n $c route add 10.10.50.0/24 via 10.10.40.1
+ip netns exec $c nft -f "$here/hq-core1.nft"
 for n in $r $c; do
  d=/etc/frr/$n
  install -d -o frr -g frr /run/frr/$n "$d"
