@@ -1,0 +1,5 @@
+$ in_ns HQ-WEB1 python3 /usr/local/lib/multisite/probe.py 10.10.20.10 53
+Tue Dec 22 08:57:14 PM UTC 2026
+10.10.20.10 53 timed out
+exit=0
+dmz_drop on HQ-FW1: 0 before, 3 after

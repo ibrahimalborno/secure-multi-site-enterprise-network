@@ -1,0 +1,6 @@
+New lines in /var/log/multisite/HQ-R1.log on HQ-MON1 during the test
+2026-12-22T20:58:48+00:00 HQ-R1 ike: Dec 22 20:58:48 11[IKE] retransmit 1 of request with message ID 1
+2026-12-22T20:58:52+00:00 HQ-R1 ike: Dec 22 20:58:52 14[IKE] retransmit 2 of request with message ID 1
+2026-12-22T20:58:58+00:00 HQ-R1 ike: Dec 22 20:58:58 05[IKE] retransmit 3 of request with message ID 1
+2026-12-22T20:59:10+00:00 HQ-R1 ike: Dec 22 20:59:10 08[IKE] giving up after 3 retransmits
+2026-12-22T20:59:16+00:00 HQ-R1 ike: Dec 22 20:59:16 05[IKE] IKE_SA br1[3] established between 198.51.100.1[198.51.100.1]...198.51.100.2[198.51.100.2]

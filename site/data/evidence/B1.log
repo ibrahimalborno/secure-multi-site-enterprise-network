@@ -1,0 +1,73 @@
+$ bash /usr/local/lib/multisite/ike.sh sas HQ-R1
+Tue Dec 22 08:57:38 PM UTC 2026
+plugin 'test-vectors': failed to load - test_vectors_plugin_create not found and no plugin file available
+plugin 'ldap': failed to load - ldap_plugin_create not found and no plugin file available
+plugin 'pkcs11': failed to load - pkcs11_plugin_create not found and no plugin file available
+plugin 'aesni': failed to load - aesni_plugin_create not found and no plugin file available
+plugin 'rdrand': failed to load - rdrand_plugin_create not found and no plugin file available
+plugin 'openssl': failed to load - openssl_plugin_create not found and no plugin file available
+plugin 'gcrypt': failed to load - gcrypt_plugin_create not found and no plugin file available
+plugin 'af-alg': failed to load - af_alg_plugin_create not found and no plugin file available
+plugin 'curve25519': failed to load - curve25519_plugin_create not found and no plugin file available
+plugin 'agent': failed to load - agent_plugin_create not found and no plugin file available
+plugin 'chapoly': failed to load - chapoly_plugin_create not found and no plugin file available
+plugin 'cmac': failed to load - cmac_plugin_create not found and no plugin file available
+plugin 'ctr': failed to load - ctr_plugin_create not found and no plugin file available
+plugin 'ccm': failed to load - ccm_plugin_create not found and no plugin file available
+plugin 'gcm': failed to load - gcm_plugin_create not found and no plugin file available
+plugin 'ntru': failed to load - ntru_plugin_create not found and no plugin file available
+plugin 'curl': failed to load - curl_plugin_create not found and no plugin file available
+br2: #2, ESTABLISHED, IKEv2, 9bf47345483b086b_i 572e7317b1f62b61_r*
+  local  '198.51.100.5' @ 198.51.100.5[4500]
+  remote '198.51.100.6' @ 198.51.100.6[4500]
+  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048
+  established 84s ago, rekeying in 13939s
+  br2: #2, reqid 2, INSTALLED, TUNNEL, ESP:AES_CBC-256/HMAC_SHA2_256_128
+    installed 84s ago, rekeying in 3293s, expires in 3876s
+    in  cb3ad509 (-|0x00000002),   9352 bytes,    73 packets,     5s ago
+    out c62a4692 (-|0x00000002),   2996 bytes,    27 packets,     6s ago
+    local  0.0.0.0/0
+    remote 0.0.0.0/0
+br1: #1, ESTABLISHED, IKEv2, 81720b49e58acefa_i a2c7d07e4c669fb6_r*
+  local  '198.51.100.1' @ 198.51.100.1[4500]
+  remote '198.51.100.2' @ 198.51.100.2[4500]
+  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048
+  established 85s ago, rekeying in 13356s
+  br1: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_CBC-256/HMAC_SHA2_256_128
+    installed 85s ago, rekeying in 3478s, expires in 3875s
+    in  c6d21bcf (-|0x00000001),   9120 bytes,    72 packets,     6s ago
+    out c8469682 (-|0x00000001),   2880 bytes,    28 packets,     7s ago
+    local  0.0.0.0/0
+    remote 0.0.0.0/0
+exit=0
+$ bash /usr/local/lib/multisite/ike.sh sas BR1-R1
+Tue Dec 22 08:57:38 PM UTC 2026
+plugin 'test-vectors': failed to load - test_vectors_plugin_create not found and no plugin file available
+plugin 'ldap': failed to load - ldap_plugin_create not found and no plugin file available
+plugin 'pkcs11': failed to load - pkcs11_plugin_create not found and no plugin file available
+plugin 'aesni': failed to load - aesni_plugin_create not found and no plugin file available
+plugin 'rdrand': failed to load - rdrand_plugin_create not found and no plugin file available
+plugin 'openssl': failed to load - openssl_plugin_create not found and no plugin file available
+plugin 'gcrypt': failed to load - gcrypt_plugin_create not found and no plugin file available
+plugin 'af-alg': failed to load - af_alg_plugin_create not found and no plugin file available
+plugin 'curve25519': failed to load - curve25519_plugin_create not found and no plugin file available
+plugin 'agent': failed to load - agent_plugin_create not found and no plugin file available
+plugin 'chapoly': failed to load - chapoly_plugin_create not found and no plugin file available
+plugin 'cmac': failed to load - cmac_plugin_create not found and no plugin file available
+plugin 'ctr': failed to load - ctr_plugin_create not found and no plugin file available
+plugin 'ccm': failed to load - ccm_plugin_create not found and no plugin file available
+plugin 'gcm': failed to load - gcm_plugin_create not found and no plugin file available
+plugin 'ntru': failed to load - ntru_plugin_create not found and no plugin file available
+plugin 'curl': failed to load - curl_plugin_create not found and no plugin file available
+hq: #1, ESTABLISHED, IKEv2, 81720b49e58acefa_i* a2c7d07e4c669fb6_r
+  local  '198.51.100.2' @ 198.51.100.2[4500]
+  remote '198.51.100.1' @ 198.51.100.1[4500]
+  AES_CBC-256/HMAC_SHA2_256_128/PRF_HMAC_SHA2_256/MODP_2048
+  established 85s ago, rekeying in 13759s
+  hq: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_CBC-256/HMAC_SHA2_256_128
+    installed 85s ago, rekeying in 3191s, expires in 3875s
+    in  c8469682 (-|0x00000001),   2880 bytes,    28 packets,     7s ago
+    out c6d21bcf (-|0x00000001),   9120 bytes,    72 packets,     6s ago
+    local  0.0.0.0/0
+    remote 0.0.0.0/0
+exit=0

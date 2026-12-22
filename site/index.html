@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Break a three-site company network and see what really happened when I did it in my lab.">
+<title>Secure Multi-Site Enterprise Network</title>
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./script.js"></script>
+</head><body>
+<div class="stage" id="top">
+<header><b>Ibrahim Alborno</b><nav aria-label="Sections"><a href="#story">Story</a><a href="#reach">Who gets through</a><a href="#proof">Proof</a><a href="#devices">Devices</a><a href="#decisions">Decisions</a><a href="#replicate">Build it</a></nav></header>
+<main id="scene">
+<div class="title"><p>Secure Multi-Site Enterprise Network</p>
+<h1>Go ahead, break my network.</h1>
+<p id="intro">Loading the network.</p></div>
+<div id="world"></div>
+</main>
+<div class="console">
+<div class="buttons"><h2>Pick a disaster</h2><div id="disasters"></div></div>
+<div id="telling" aria-live="polite"></div>
+<div id="log" tabindex="0" role="region" aria-label="Saved output"></div>
+</div>
+<p class="fine">The moving dots are a drawing. The times and log lines are real output I saved from my lab, not live events.</p>
+</div>
+
+<section id="story"><h2>One company, three offices, zero dollars.</h2>
+<div class="numbers" id="numbers"></div>
+<dl>
+<dt>Why</dt><dd>Small companies often grow one office at a time. They end up with flat networks and no record of what can reach what. I wanted separate networks, encrypted links and proof that the rules work.</dd>
+<dt>What</dt><dd>A headquarters and two branches inside one Linux VM. It has a backup firewall, a VPN tunnel from each branch, central logs and a script that tests all of it.</dd>
+<dt>With</dt><dd>VLANs, OSPF, IPsec, firewall rules and failover, DHCP, DNS, Suricata, rsyslog, Linux, Bash and Python.</dd>
+<dt>Oops</dt><dd>My first failover test passed, but my own script then left the main firewall's failover service stopped. I only noticed because I checked again afterwards.</dd>
+<dt>So now</dt><dd>I check the state after a test too, and I keep the output so I can prove what happened.</dd>
+</dl></section>
+
+<section id="reach" class="blue"><h2>Who gets through?</h2>
+<p>Pick any two networks. This traces the design data, not live traffic.</p>
+<div class="reach"><div><div class="matrix" id="matrix"></div>
+<ul class="key"><li class="allowed">Allowed</li><li class="partly">Some services only</li><li class="blocked">Blocked</li></ul></div>
+<div class="answer"><form><label>From <select id="from"></select></label><label>To <select id="to"></select></label></form>
+<div id="verdict" aria-live="polite"></div><ol id="hops"></ol></div></div></section>
+
+<section id="proof" class="ink"><h2 id="score">Proof</h2>
+<p>Every tile is a check I ran in the lab. Open one to read what the machine said.</p>
+<div id="wall"></div>
+<h3>Checked on paper first</h3><p>A script compares the design files with each other. A pass here means the design is consistent.</p><ul id="paper"></ul></section>
+
+<section id="devices"><h2>Open the racks</h2>
+<p>Select a device to read its config. The configs use router and firewall syntax. The lab runs Linux versions of the same devices.</p>
+<div class="racks" id="racks"></div>
+<h3>The two cables between offices</h3><div id="tunnels"></div></section>
+
+<section id="decisions" class="ink"><h2>Why I built it this way</h2><div class="cards" id="decision-list" tabindex="0" role="region" aria-label="Design decisions, scroll sideways"></div></section>
+
+<section id="replicate"><h2>Build your own</h2><ol id="steps"></ol></section>
+<footer><b>Ibrahim Alborno</b><!-- Replace # with the portfolio address. --><a href="#">Back to portfolio</a><a href="https://github.com/ibrahimalborno/secure-multi-site-enterprise-network">GitHub repo</a><a href="#top">Break it again</a></footer>
+<dialog id="reader" aria-labelledby="reader-title"><form method="dialog"><button>Close</button></form><h2 id="reader-title"></h2><p id="reader-note"></p><pre id="reader-text" tabindex="0"></pre></dialog>
+<noscript>This page needs JavaScript to load the design data.</noscript>
+</body></html>
