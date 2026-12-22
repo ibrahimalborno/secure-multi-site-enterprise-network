@@ -65,7 +65,7 @@ h1{font-size:clamp(44px,min(6vw,10.5vh),112px);margin:.22em 0 .28em}
 .fine{font-size:14px}
 
 section{padding:clamp(70px,10vw,150px) var(--edge)}
-section>h2{font-size:clamp(44px,8.2vw,136px);max-width:12ch;margin-bottom:.35em}
+section h2{font-size:clamp(44px,8.2vw,136px);max-width:12ch;margin-bottom:.35em}
 section>p{font-size:clamp(18px,1.6vw,23px);max-width:58ch}
 section>h3,#wall h3{font-size:28px;margin:52px 0 16px}
 .ink{background:var(--ink);color:var(--paper)}
@@ -187,6 +187,18 @@ footer .again{order:-1;width:100%;font-weight:bold;font-size:clamp(56px,13.5vw,2
 footer .again:hover{color:var(--ink)}
 @media(max-width:800px){.caption{font-size:12px}.dock{font-size:14px}.dock a{padding:9px 11px}}
 
+#decisions.pinned{padding:0}
+.pinned .pin{position:sticky;top:0;min-height:100vh;padding:64px var(--edge) 30px;display:flex;flex-direction:column}
+.pinned .caption{margin-bottom:auto}
+.pinned h2{max-width:none;font-size:clamp(44px,min(6.4vw,11vh),110px);margin:24px 0 .3em}
+.pinned .cards{overflow:visible;width:max-content;margin-bottom:auto;padding-bottom:0;will-change:transform}
+.pinned .cards article{padding:26px;font-size:16px}
+.cover{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);visibility:hidden;overflow:hidden}
+.cover.on{visibility:visible}
+.cover i{background:var(--hot);margin-right:-2px;box-shadow:0 0 0 1px var(--hot);transform:translateY(101%)}
+.cover b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:clamp(50px,11vw,190px);line-height:.95;letter-spacing:-.06em;color:var(--ink);padding:0 4vw}
+[tabindex="-1"]:focus{outline:0}
+
 /* Movement */
 .lit{transition:opacity .3s}
 .lit.dim{opacity:.2}
@@ -203,8 +215,7 @@ section{overflow-x:clip}
 .matrix button:hover{transform:scale(1.18)}
 .matrix .picked{animation:stamp .35s cubic-bezier(.2,1.7,.4,1)}
 .rack button{transition:transform .2s,background .2s}
-.cards article{transition:transform .3s}
-.cards article:hover{transform:translateY(-6px) rotate(-1.2deg)}
+.cards article{transition:transform .2s ease-out}
 #steps li:before{transition:transform .3s}
 #steps li:hover:before{transform:scale(1.15) rotate(-7deg)}
 footer a{background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .25s}

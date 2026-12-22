@@ -433,6 +433,80 @@ function ticker() {
   $('ticker').append(...[0, 1].map(() => el('div', {}, ...words.map(word => el('span', {}, word)))));
 }
 
+// On big screens the decisions hold still and scrolling down moves the cards sideways.
+function pin() {
+  const section = $('decisions'), list = $('decision-list'), frame = el('div', { className: 'pin' });
+  frame.append(...section.childNodes);
+  section.append(frame);
+  let far = 0;
+  const move = () => {
+    if (!far) return;
+    const part = Math.min(1, Math.max(0, -section.getBoundingClientRect().top / far));
+    list.style.transform = `translateX(${-part * far}px)`;
+  };
+  const measure = () => {
+    section.classList.remove('pinned');
+    section.style.height = list.style.transform = '';
+    far = 0;
+    if (calm.matches || innerWidth < 1050) return;
+    section.classList.add('pinned');
+    if (frame.scrollHeight > innerHeight + 1) return section.classList.remove('pinned');
+    list.scrollLeft = 0;
+    far = list.scrollWidth - innerWidth;
+    section.style.height = `${innerHeight + far}px`;
+    move();
+  };
+  const setUp = () => {
+    measure();
+    frame.querySelector('.caption').children[1].textContent = far ? 'Keep scrolling' : 'Scroll sideways';
+  };
+  setUp();
+  addEventListener('resize', setUp);
+  addEventListener('scroll', move, { passive: true });
+  if (calm.matches) return;
+  for (const card of list.children) {
+    card.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const { left, top, width, height } = card.getBoundingClientRect();
+      card.style.transform = `perspective(900px) rotateX(${(0.5 - (e.clientY - top) / height) * 9}deg) rotateY(${((e.clientX - left) / width - 0.5) * 11}deg) translateY(-6px)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  }
+}
+
+// Menu links cover the page, jump, then uncover the new section.
+function transitions() {
+  const cover = el('div', { className: 'cover', ariaHidden: 'true' }, ...Array.from({ length: 6 }, () => el('i')), el('b'));
+  document.body.append(cover);
+  const panels = [...cover.querySelectorAll('i')], label = cover.lastChild;
+  const wait = time => new Promise(done => setTimeout(done, time));
+  let busy = false;
+  document.addEventListener('click', async e => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || calm.matches) return;
+    const target = document.querySelector(link.hash || null);
+    if (!target) return;
+    e.preventDefault();
+    if (busy) return;
+    busy = true;
+    label.textContent = link.textContent;
+    cover.classList.add('on');
+    const slide = (from, to) => panels.forEach((panel, i) => panel.animate([{ transform: `translateY(${from})` }, { transform: `translateY(${to})` }], { duration: 340, delay: i * 35, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'both' }));
+    slide('101%', '0');
+    label.animate([{ transform: 'translateY(60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 200, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+    await wait(620);
+    history.pushState(null, '', link.hash);
+    target.scrollIntoView({ behavior: 'instant' });
+    if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    slide('0', '-101%');
+    label.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-60px)', opacity: 0 }], { duration: 220, fill: 'both' });
+    await wait(540);
+    cover.classList.remove('on');
+    busy = false;
+  });
+}
+
 // The menu follows along once the top of the page is out of view.
 function dock() {
   const stage = document.querySelector('.stage');
@@ -494,7 +568,7 @@ function motion() {
     });
   }
 
-  document.querySelectorAll('section > h2').forEach(h => enter(h, splitWords(h), { transform: 'translateY(115%) rotate(6deg)' }, 90, { duration: 750 }));
+  document.querySelectorAll('section h2').forEach(h => enter(h, splitWords(h), { transform: 'translateY(115%) rotate(6deg)' }, 90, { duration: 750 }));
 
   const totals = [...$('numbers').querySelectorAll('strong')];
   enter($('numbers'), [...$('numbers').children], { transform: 'translateY(60px)' }, 110, { also: () => totals.forEach(node => {
@@ -552,8 +626,10 @@ readText('data/network-data.json').then(JSON.parse).then(data => {
   $('steps').append(...data.build_steps.map(step => el('li', {}, plain(step))));
   captions(data);
   ticker();
+  pin();
   motion();
   dock();
+  transitions();
 }).catch(error => {
   console.error(error);
   $('intro').textContent = 'I could not load the design data. Open this page through a web server, not as a file.';
