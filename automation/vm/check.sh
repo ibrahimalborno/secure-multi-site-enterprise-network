@@ -5,6 +5,8 @@ cd "$(dirname "$0")" || exit 1
 . ./hq-check.sh
 . ./branch-check.sh
 . ./log-check.sh
+. ./attack-check.sh
+. ./failure-check.sh
 in_ns HQ-CORE1 nft list ruleset >"$out/HQ-CORE1-rules.txt"
 in_ns HQ-FW1 nft list ruleset >"$out/HQ-FW1-rules.txt"
 in_ns BR1-R1 nft list ruleset >"$out/BR1-R1-rules.txt"

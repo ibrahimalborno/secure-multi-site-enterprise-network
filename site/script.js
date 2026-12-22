@@ -154,23 +154,66 @@ function packetWalk(data) {
       });
       hops.push(`Delivered to ${label(to)}`);
     }
+    const name = v => `${v.site} ${v.name}`;
+    const rule = data.policy.find(r => [name(from), '*'].includes(r.from) && [name(to), '*'].includes(r.to));
+    const words = { allowed: 'Allowed', partly: 'Partly allowed', blocked: 'Blocked' };
+    const check = data.live_checks.find(c => c.id === rule.check && c.result);
+    $('verdict').className = from === to ? 'allowed' : rule.result;
+    $('verdict').replaceChildren(...(from === to ? [el('b', {}, 'Same network'), 'No access rule applies.'] :
+      [el('b', {}, words[rule.result]), rule.text, check ? el('small', {}, `Tested in ${check.id}: ${check.check}`) : el('small', {}, 'From the design. I have no separate test for this one.')]));
+    if (from !== to && rule.result === 'blocked') hops.splice(2, hops.length, `Stopped by the access rules on ${from.owner}`);
     $('hops').replaceChildren(...hops.map(h => el('li', {}, h)));
   }
   draw();
 }
 
 function checks(data) {
-  $('check-list').append(el('h3', {}, 'Design checks'), el('p', { className: 'note' }, 'Pass means consistent on paper.'));
-  $('check-list').append(...data.design_checks.map(c => el('details', {}, el('summary', {}, `${c.result}: ${c.check}`), el('p', {}, c.detail))));
+  const group = (title, rows, ...content) => {
+    const passed = rows.filter(c => c.result && c.result.startsWith('Pass')).length;
+    const panel = el('details', { className: 'group' }, el('summary', {}, `${title}: ${passed} of ${rows.length} passed`), ...content);
+    $('check-list').append(panel);
+    return panel;
+  };
+  group('Design checks', data.design_checks, el('p', {}, 'Pass means consistent on paper.'),
+    ...data.design_checks.map(c => el('details', {}, el('summary', {}, `${c.result}: ${c.check}`), el('p', {}, c.detail))));
   for (const stage of new Set(data.live_checks.map(c => c.stage))) {
-    $('check-list').append(el('h3', {}, stage));
-    for (const c of data.live_checks.filter(x => x.stage === stage)) {
+    const rows = data.live_checks.filter(x => x.stage === stage);
+    const panel = group(stage, rows);
+    for (const c of rows) {
       const title = `${c.id} ${c.check}: ${c.text ? c.text.split(/[.,]/)[0] : 'Pending'}`;
       const note = `Command: ${plain(c.command)}. Good output: ${plain(c.expect)}.`;
-      $('check-list').append(c.log ? filePanel(title, note, `data/evidence/${c.log}`, '[Could not load the saved output]') :
+      panel.append(c.log ? filePanel(title, note, `data/evidence/${c.log}`, '[Could not load the saved output]') :
         el('details', {}, el('summary', {}, title), el('p', {}, note), el('pre', {}, c.text || '[FILL FROM RUN]')));
     }
   }
+}
+
+// Step through the key lines of the saved logs. Nothing moves until the visitor presses a button.
+function replay(data) {
+  const tabs = data.stories.map(story => {
+    const tab = el('button', { type: 'button' }, story.title);
+    tab.addEventListener('click', () => show(story, 0));
+    return tab;
+  });
+  $('story-list').append(...tabs);
+  function show(story, index) {
+    tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', data.stories[i] === story));
+    const step = story.steps[index];
+    const move = (label, to) => {
+      const button = el('button', { type: 'button', disabled: !story.steps[to] }, label);
+      button.addEventListener('click', () => {
+        show(story, to);
+        const same = [...$('story').querySelectorAll('.move button')].find(b => b.textContent === label);
+        (same.disabled ? $('story').querySelector('.move button:enabled') : same).focus();
+      });
+      return button;
+    };
+    $('story').replaceChildren(el('p', {}, story.text), el('small', {}, `Step ${index + 1} of ${story.steps.length}`),
+      el('h3', {}, step.title), el('p', {}, step.text), el('pre', { tabIndex: 0 }, step.lines.join('\n')),
+      el('div', { className: 'move' }, move('Back', index - 1), move('Next', index + 1),
+        el('a', { href: '#checks' }, `From the saved output of check ${step.check}`)));
+  }
+  if (data.stories.length) show(data.stories[0], 0);
 }
 
 function fadeIn() {
@@ -182,7 +225,7 @@ function fadeIn() {
 }
 
 readText('data/network-data.json').then(JSON.parse).then(data => {
-  for (const view of [dashboard, topology, devices, vpn, packetWalk, checks]) view(data);
+  for (const view of [dashboard, replay, topology, devices, vpn, packetWalk, checks]) view(data);
   $('decision-list').append(...data.decisions.map(d => el('article', {}, el('h3', {}, d.title), plain(d.text))));
   $('steps').append(...data.build_steps.map(step => el('li', {}, plain(step))));
   fadeIn();

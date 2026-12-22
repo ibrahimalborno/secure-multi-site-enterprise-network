@@ -15,6 +15,7 @@ fi
 echo '<!doctype html><title>web.lab.local</title><h1>HQ-WEB1</h1>' > "$s/web/index.html"
 echo 'Shared file on HQ-FILE1.' > "$s/share/readme.txt"
 echo 'alert icmp any any -> 10.10.20.10 any (msg:"HQ mirror echo"; itype:8; sid:1000001; rev:1;)' > "$d/mirror.rules"
+echo 'alert tcp 10.10.99.0/24 any -> 10.10.0.0/16 any (msg:"Guest network port scan"; flags:S; threshold:type both, track by_src, count 20, seconds 10; sid:1000002; rev:1;)' >> "$d/mirror.rules"
 start(){
  local n=$1 unit=$2
  shift 2

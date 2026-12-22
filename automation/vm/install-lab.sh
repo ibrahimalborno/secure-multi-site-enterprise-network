@@ -8,7 +8,7 @@ export DEBIAN_FRONTEND=noninteractive
 systemctl mask smbd nmbd winbind samba-ad-dc >/dev/null 2>&1 || true
 apt-get install -y -q --no-install-recommends frr keepalived conntrackd conntrack nftables tcpdump \
  dnsmasq-base python3-aiosmtpd udhcpc suricata samba smbclient bind9-dnsutils \
- charon-systemd strongswan-swanctl ulogd2 rsyslog >/var/tmp/multisite-packages.log 2>&1
+ charon-systemd strongswan-swanctl ulogd2 rsyslog nmap >/var/tmp/multisite-packages.log 2>&1
 for u in frr keepalived conntrackd suricata strongswan ulogd2; do systemctl disable --now "$u" >/dev/null 2>&1 || true; done
 for f in *.sh; do bash -n "$f"; done
 nft -c -f hq-core1.nft

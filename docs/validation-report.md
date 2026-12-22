@@ -2,7 +2,7 @@
 
 `scripts/validate_design.py` writes this file. Pass means the design is consistent on paper. It does not mean the network ran.
 
-Design checks: 11 pass, 0 fail. Live checks: 39 recorded, 0 pending.
+Design checks: 11 pass, 0 fail. Live checks: 39 recorded, 6 pending.
 
 ## Design checks
 
@@ -65,3 +65,9 @@ These come from the [verification plan](verification-plan.md).
 | L2 | Blocked traffic is logged | Pass, [log](../evidence/lab-04/L2.log) |
 | L3 | Firewall failover is logged | Pass, [log](../evidence/lab-04/L3.log) |
 | L4 | Tunnel events are logged | Pass, [log](../evidence/lab-04/L4.log) |
+| F1 | HQ notices the cut and Branch 2 keeps working | Pending -- needs the live build |
+| F2 | The tunnel recovers by itself | Pending -- needs the live build |
+| F3 | The failure is in the central log | Pending -- needs the live build |
+| A1 | A scan from Guest finds only DNS | Pending -- needs the live build |
+| A2 | Suricata sees the scan | Pending -- needs the live build |
+| A3 | The scan is blocked and logged | Pending -- needs the live build |

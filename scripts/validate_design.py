@@ -335,6 +335,41 @@ def copy_logs(live):
         row["text"] = re.sub(r",? ?\[[^\]]+\]\([^)]+\)", "", row["result"]) if row["result"] else None
 
 
+def read_policy(plan, live):
+    """Load the access policy and make sure it only names real networks and checks."""
+    rules = json.loads((ROOT / "architecture" / "access-policy.json").read_text(encoding="utf-8"))["rules"]
+    names = {f"{v['site']} {v['name']}" for v in plan["vlans"]} | {"*"}
+    ids = {r["id"] for r in live}
+    for r in rules:
+        unknown = [r[k] for k in ("from", "to") if r[k] not in names]
+        if unknown or r.get("check", "C1") not in ids:
+            raise SystemExit(f"access-policy.json has an unknown name: {unknown or r['check']}")
+    return rules
+
+
+def read_stories(live):
+    """Pull the key lines for each replay out of the saved logs. A replay without its logs is left out."""
+    logs = {r["id"]: ROOT / m[1] for r in live
+            if (m := re.search(r"\]\(\.\./(evidence/[^)]+\.log)\)", r["result"] or ""))}
+    stories = []
+    for story in json.loads((ROOT / "docs" / "replays.json").read_text(encoding="utf-8")):
+        steps = []
+        for step in story["steps"]:
+            source = logs.get(step["check"])
+            if source and step.get("file"):
+                source = source.with_name(step["file"])
+            if not source or not source.exists():
+                break
+            found = [line.strip()[:160] for line in source.read_text(encoding="utf-8").splitlines()
+                     if re.search(step["match"], line)][:step.get("limit", 6)]
+            if not found:
+                raise SystemExit(f"{source.name} has no line for the replay step '{step['title']}'")
+            steps.append(dict(title=step["title"], text=step["text"], check=step["check"], lines=found))
+        else:
+            stories.append(dict(title=story["title"], text=story["text"], steps=steps))
+    return stories
+
+
 def write_outputs(plan, configs, report, tunnels, live):
     count = lambda word: sum(r["result"] == word for r in report.rows)
     waiting = sum(not r["result"] for r in live)
@@ -375,7 +410,7 @@ def write_outputs(plan, configs, report, tunnels, live):
                 tunnels=[dict(ends=[dict(device=e["device"], site=site_of[e["device"]], wan=e["wan"],
                                          address=e["address"], subnets=routed(site_of[e["device"]])) for e in t])
                          for t in tunnels],
-                decisions=read_decisions(), build_steps=read_build_steps(),
+                policy=read_policy(plan, live), stories=read_stories(live), decisions=read_decisions(), build_steps=read_build_steps(),
                 design_checks=report.rows, live_checks=live)
     for t in data["tunnels"]:
         t["checks"] = next(TUNNEL_CHECKS[e["site"]] for e in t["ends"] if e["site"] in TUNNEL_CHECKS)

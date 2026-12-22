@@ -57,6 +57,9 @@ start(){
 charon-systemd {
  load_modular = yes
  install_routes = no
+ # Notice a dead peer in about 25 seconds plus the 10 second check interval.
+ retransmit_timeout = 2.0
+ retransmit_tries = 3
  plugins {
   include /etc/strongswan.d/charon/*.conf
  }

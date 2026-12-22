@@ -72,6 +72,26 @@ The logging rows L1 to L4 link to the first run. The old log files were not clea
 | L3 | Firewall failover is logged | `grep -i 'master state'` in the HQ-FW1 and HQ-FW2 files | A state change on each firewall | Pass, [log](../evidence/lab-04/L3.log) |
 | L4 | Tunnel events are logged | `grep established` in the BR1-R1 and BR2-R1 files | A tunnel established message from each branch | Pass, [log](../evidence/lab-04/L4.log) |
 
+## Tunnel failure
+
+I cut the Branch 1 WAN link by dropping every packet on it at both ends, then restored it.
+
+| ID | Check | Command | Good output | Result |
+|---|---|---|---|---|
+| F1 | HQ notices the cut and Branch 2 keeps working | Drop all packets on `wan1`, watch OSPF and IPsec on HQ-R1, ping HQ from BR2-PC1 | HQ-R1 loses BR1-R1 and gives up on the tunnel, 3 of 3 replies from BR2 | [FILL FROM RUN] |
+| F2 | The tunnel recovers by itself | Restore the link and time the first reply to BR1-PC1 | Replies return and OSPF is Full with no manual steps | [FILL FROM RUN] |
+| F3 | The failure is in the central log | `grep` for the failure and recovery in the HQ-R1 file on HQ-MON1 | Both events are there | [FILL FROM RUN] |
+
+## Simulated attack
+
+This runs inside the VM only.
+
+| ID | Check | Command | Good output | Result |
+|---|---|---|---|---|
+| A1 | A scan from Guest finds only DNS | `nmap -sS -p 1-1024` from Guest to four HQ addresses | Port 53 on HQ-DC1 is the only open port | [FILL FROM RUN] |
+| A2 | Suricata sees the scan | Read `fast.log` on HQ-MON1 | A Guest network port scan alert | [FILL FROM RUN] |
+| A3 | The scan is blocked and logged | Read the drop counter on HQ-CORE1 and its file on HQ-MON1 | The counter rises and the blocked attempts are listed | [FILL FROM RUN] |
+
 ## Earlier runs, 22 December 2026 UTC
 
 An install at 19:30 failed [every check](../evidence/lab-03/summary.txt). The installer had removed the old lab and did not build the new one, so there was nothing to test. The HQ-only runs before that are in [hq-02](../evidence/hq-02/) and [hq-03](../evidence/hq-03/).

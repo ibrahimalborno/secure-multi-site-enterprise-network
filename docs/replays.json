@@ -1,0 +1,102 @@
+[
+ {
+  "title": "The main firewall stops",
+  "text": "I stopped the main firewall while a mail session was open.",
+  "steps": [
+   {
+    "title": "Before",
+    "text": "HQ-FW1 holds both shared gateway addresses, 10.10.40.1 and 10.10.50.1.",
+    "check": "C4",
+    "match": "HQ-FW1 -br|10\\.10\\.(40|50)\\.1/"
+   },
+   {
+    "title": "Both firewalls know the session",
+    "text": "The open mail session is listed on the main firewall and on the backup.",
+    "check": "C5",
+    "match": "HQ-FW|ESTABLISHED"
+   },
+   {
+    "title": "The backup takes over",
+    "text": "I stopped HQ-FW1. HQ-FW2 now holds both shared addresses.",
+    "check": "C6",
+    "match": "HQ-FW|10\\.10\\.(40|50)\\.1/"
+   },
+   {
+    "title": "Users keep working",
+    "text": "The web page still loads through the backup.",
+    "check": "C6",
+    "match": "^status|<h1>"
+   },
+   {
+    "title": "The open session survived",
+    "text": "The same mail session answered before and after the failover. 250 is the mail server's OK.",
+    "check": "C6",
+    "file": "C6-session.log",
+    "match": "before|after"
+   },
+   {
+    "title": "The main firewall returns",
+    "text": "I started HQ-FW1 again and it took the addresses back.",
+    "check": "C7",
+    "match": "HQ-FW|10\\.10\\.(40|50)\\.1/"
+   }
+  ]
+ },
+ {
+  "title": "The Branch 1 link is cut",
+  "text": "I dropped every packet on the Branch 1 WAN link, waited for both ends to notice, then restored it.",
+  "steps": [
+   {
+    "title": "The link goes down",
+    "text": "HQ-R1 loses its neighbor at Branch 1, then gives up on the tunnel.",
+    "check": "F1",
+    "match": "^\\d\\d:\\d\\d:\\d\\d "
+   },
+   {
+    "title": "Branch 2 is not affected",
+    "text": "Branch 2 still reached HQ while Branch 1 was cut off.",
+    "check": "F1",
+    "match": "BR2-PC1|packets transmitted"
+   },
+   {
+    "title": "Recovery",
+    "text": "The tunnel and the routes came back with no manual steps.",
+    "check": "F2",
+    "match": "^\\d\\d:\\d\\d:\\d\\d |packets transmitted"
+   },
+   {
+    "title": "What the monitoring host saw",
+    "text": "The central log shows the failure and the recovery.",
+    "check": "F3",
+    "match": "giving up|established"
+   }
+  ]
+ },
+ {
+  "title": "A scan from the Guest network",
+  "text": "I scanned four HQ addresses from Guest. It stayed inside my lab VM.",
+  "steps": [
+   {
+    "title": "What the scan found",
+    "text": "Only DNS on HQ-DC1 answered, which is the one service Guest is allowed to use.",
+    "check": "A1",
+    "match": "scan report|open|filtered",
+    "limit": 12
+   },
+   {
+    "title": "Suricata raised an alert",
+    "text": "HQ-MON1 saw a copy of the traffic and recognized the scan.",
+    "check": "A2",
+    "match": "port scan",
+    "limit": 3
+   },
+   {
+    "title": "The core switch blocked it",
+    "text": "HQ-CORE1 dropped the attempts and logged them on HQ-MON1.",
+    "check": "A3",
+    "match": "before|New blocked|guest-drop",
+    "limit": 5
+   }
+  ]
+ }
+]

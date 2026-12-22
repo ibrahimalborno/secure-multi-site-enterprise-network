@@ -121,3 +121,20 @@ summary:focus-visible,select:focus-visible,a:focus-visible,pre:focus-visible{out
 #map .line div{margin-top:6px}
 @media(min-width:951px){#tunnel-list article{grid-column:span 3}}
 @media(max-width:620px){.tiles{grid-template-columns:1fr 1fr}}
+.tabs,.move{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:24px 0}
+.tabs button{border:2px solid #141414;border-radius:40px;padding:12px 20px;font-weight:bold}
+.story{color:#faf8f5}
+.story small,.story a{color:#a4baff}
+.story h3{margin:10px 0}
+.story pre{border:1px solid #444;margin:20px 0}
+.move button{border-radius:40px;padding:12px 24px;font-weight:bold;color:#141414}
+.move button:disabled{opacity:.35;cursor:default}
+#verdict{border-left:8px solid var(--accent);background:#efeee9;border-radius:14px;padding:18px 22px;margin-bottom:20px}
+#verdict b{display:block;font-size:24px}
+#verdict small{margin-top:8px}
+#verdict.blocked{border-color:#b3261e}
+#verdict.partly{border-color:#a66a00}
+.group>summary{font-size:clamp(20px,2.4vw,27px)}
+.group .group,.group details{margin-left:clamp(0px,2vw,24px)}
+.group details summary{font-size:18px}
+@media(min-width:951px){#summary article:nth-child(n+4){grid-column:span 3}}

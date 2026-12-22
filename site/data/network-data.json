@@ -655,6 +655,277 @@
       ]
     }
   ],
+  "policy": [
+    {
+      "from": "HQ Guest",
+      "to": "HQ Servers",
+      "result": "partly",
+      "text": "Guest may only ask HQ-DC1 for DNS. Everything else is blocked.",
+      "check": "H11"
+    },
+    {
+      "from": "HQ Guest",
+      "to": "*",
+      "result": "blocked",
+      "text": "Guest cannot reach any private network.",
+      "check": "H11"
+    },
+    {
+      "from": "HQ DMZ",
+      "to": "*",
+      "result": "blocked",
+      "text": "DMZ servers never start a connection into the network.",
+      "check": "H12"
+    },
+    {
+      "from": "HQ Users",
+      "to": "HQ Management",
+      "result": "blocked",
+      "text": "Users cannot reach Management.",
+      "check": "H9"
+    },
+    {
+      "from": "BR1 Users",
+      "to": "HQ Management",
+      "result": "blocked",
+      "text": "Users cannot reach Management.",
+      "check": "B6"
+    },
+    {
+      "from": "BR1 Users",
+      "to": "BR1 Management",
+      "result": "blocked",
+      "text": "Users cannot reach Management.",
+      "check": "B6"
+    },
+    {
+      "from": "BR2 Users",
+      "to": "HQ Management",
+      "result": "blocked",
+      "text": "Users cannot reach Management.",
+      "check": "D6"
+    },
+    {
+      "from": "BR2 Users",
+      "to": "BR2 Management",
+      "result": "blocked",
+      "text": "Users cannot reach Management.",
+      "check": "D6"
+    },
+    {
+      "from": "HQ Users",
+      "to": "HQ Servers",
+      "result": "partly",
+      "text": "Users may use DNS, HTTPS and the read-only file share, and may ping HQ-DC1.",
+      "check": "H7"
+    },
+    {
+      "from": "BR1 Users",
+      "to": "HQ Servers",
+      "result": "partly",
+      "text": "Branch users may use DNS, HTTPS and the read-only file share, and may ping HQ-DC1.",
+      "check": "B5"
+    },
+    {
+      "from": "BR2 Users",
+      "to": "HQ Servers",
+      "result": "partly",
+      "text": "Branch users may use DNS, HTTPS and the read-only file share, and may ping HQ-DC1.",
+      "check": "D5"
+    },
+    {
+      "from": "HQ Users",
+      "to": "HQ DMZ",
+      "result": "partly",
+      "text": "Users may open the web server on 443 and the mail server on 25.",
+      "check": "H5"
+    },
+    {
+      "from": "BR1 Users",
+      "to": "HQ DMZ",
+      "result": "partly",
+      "text": "Branch users may open the web server on 443 and the mail server on 25.",
+      "check": "B5"
+    },
+    {
+      "from": "BR2 Users",
+      "to": "HQ DMZ",
+      "result": "partly",
+      "text": "Branch users may open the web server on 443 and the mail server on 25.",
+      "check": "D5"
+    },
+    {
+      "from": "HQ Users",
+      "to": "BR1 Servers",
+      "result": "allowed",
+      "text": "Users may reach the Servers networks at the other sites."
+    },
+    {
+      "from": "HQ Users",
+      "to": "BR2 Servers",
+      "result": "allowed",
+      "text": "Users may reach the Servers networks at the other sites."
+    },
+    {
+      "from": "BR1 Users",
+      "to": "BR2 Servers",
+      "result": "allowed",
+      "text": "Users may reach the Servers networks at the other sites."
+    },
+    {
+      "from": "BR2 Users",
+      "to": "BR1 Servers",
+      "result": "allowed",
+      "text": "Users may reach the Servers networks at the other sites."
+    },
+    {
+      "from": "HQ Servers",
+      "to": "HQ Users",
+      "result": "blocked",
+      "text": "Servers cannot start a connection to Users.",
+      "check": "H10"
+    },
+    {
+      "from": "HQ Servers",
+      "to": "HQ DMZ",
+      "result": "partly",
+      "text": "Servers may open the web server on 443 and the mail server on 25."
+    },
+    {
+      "from": "BR1 Servers",
+      "to": "HQ Servers",
+      "result": "partly",
+      "text": "Branch servers may use DNS on HQ-DC1 and ping it.",
+      "check": "B3"
+    },
+    {
+      "from": "BR2 Servers",
+      "to": "HQ Servers",
+      "result": "partly",
+      "text": "Branch servers may use DNS on HQ-DC1 and ping it.",
+      "check": "D3"
+    },
+    {
+      "from": "HQ Management",
+      "to": "HQ Servers",
+      "result": "partly",
+      "text": "Management may ping HQ-DC1."
+    },
+    {
+      "from": "BR1 Management",
+      "to": "HQ Servers",
+      "result": "partly",
+      "text": "Management may ping HQ-DC1.",
+      "check": "B3"
+    },
+    {
+      "from": "BR2 Management",
+      "to": "HQ Servers",
+      "result": "partly",
+      "text": "Management may ping HQ-DC1.",
+      "check": "D3"
+    },
+    {
+      "from": "HQ Management",
+      "to": "HQ Transit",
+      "result": "partly",
+      "text": "Management may open the firewalls on 443."
+    },
+    {
+      "from": "HQ Management",
+      "to": "BR1 Management",
+      "result": "partly",
+      "text": "Management may open the branch router on SSH."
+    },
+    {
+      "from": "HQ Management",
+      "to": "BR2 Management",
+      "result": "partly",
+      "text": "Management may open the branch router on SSH."
+    },
+    {
+      "from": "HQ Transit",
+      "to": "HQ Servers",
+      "result": "partly",
+      "text": "The firewalls may send their logs to HQ-MON1.",
+      "check": "L3"
+    },
+    {
+      "from": "*",
+      "to": "*",
+      "result": "blocked",
+      "text": "No rule allows this, so the default is to block it."
+    }
+  ],
+  "stories": [
+    {
+      "title": "The main firewall stops",
+      "text": "I stopped the main firewall while a mail session was open.",
+      "steps": [
+        {
+          "title": "Before",
+          "text": "HQ-FW1 holds both shared gateway addresses, 10.10.40.1 and 10.10.50.1.",
+          "check": "C4",
+          "lines": [
+            "$ ip -n HQ-FW1 -br addr",
+            "inside@if9       UP             10.10.40.3/24 10.10.40.1/24 fe80::cfd:6dff:fefe:18ae/64",
+            "dmz@if10         UP             10.10.50.2/24 10.10.50.1/24 fe80::b426:eeff:fea3:3a68/64"
+          ]
+        },
+        {
+          "title": "Both firewalls know the session",
+          "text": "The open mail session is listed on the main firewall and on the backup.",
+          "check": "C5",
+          "lines": [
+            "$ in_ns HQ-FW1 conntrack -L -p tcp --dport 25",
+            "tcp      6 431999 ESTABLISHED src=10.10.10.184 dst=10.10.50.20 sport=59438 dport=25 src=10.10.50.20 dst=10.10.10.184 sport=25 dport=59438 [ASSURED] mark=0 use=1",
+            "$ in_ns HQ-FW2 conntrack -L -p tcp --dport 25",
+            "tcp      6 431999 ESTABLISHED src=10.10.10.184 dst=10.10.50.20 sport=59438 dport=25 src=10.10.50.20 dst=10.10.10.184 sport=25 dport=59438 [ASSURED] mark=0 use=1"
+          ]
+        },
+        {
+          "title": "The backup takes over",
+          "text": "I stopped HQ-FW1. HQ-FW2 now holds both shared addresses.",
+          "check": "C6",
+          "lines": [
+            "$ ip -n HQ-FW1 -br addr",
+            "$ ip -n HQ-FW2 -br addr",
+            "inside@if11      UP             10.10.40.4/24 10.10.40.1/24 fe80::e031:c1ff:fefa:619e/64",
+            "dmz@if12         UP             10.10.50.3/24 10.10.50.1/24 fe80::b4c0:79ff:febf:b744/64"
+          ]
+        },
+        {
+          "title": "Users keep working",
+          "text": "The web page still loads through the backup.",
+          "check": "C6",
+          "lines": [
+            "<!doctype html><title>web.lab.local</title><h1>HQ-WEB1</h1>",
+            "status 200"
+          ]
+        },
+        {
+          "title": "The open session survived",
+          "text": "The same mail session answered before and after the failover. 250 is the mail server's OK.",
+          "check": "C6",
+          "lines": [
+            "before 250",
+            "after 250"
+          ]
+        },
+        {
+          "title": "The main firewall returns",
+          "text": "I started HQ-FW1 again and it took the addresses back.",
+          "check": "C7",
+          "lines": [
+            "$ ip -n HQ-FW1 -br addr",
+            "inside@if9       UP             10.10.40.3/24 10.10.40.1/24 fe80::cfd:6dff:fefe:18ae/64",
+            "dmz@if10         UP             10.10.50.2/24 10.10.50.1/24 fe80::b426:eeff:fea3:3a68/64",
+            "$ ip -n HQ-FW2 -br addr"
+          ]
+        }
+      ]
+    }
+  ],
   "decisions": [
     {
       "title": "VLANs by role",
@@ -1157,6 +1428,66 @@
       "result": "Pass, [log](../evidence/lab-04/L4.log)",
       "log": "L4.log",
       "text": "Pass"
+    },
+    {
+      "id": "F1",
+      "stage": "Tunnel failure",
+      "check": "HQ notices the cut and Branch 2 keeps working",
+      "command": "Drop all packets on `wan1`, watch OSPF and IPsec on HQ-R1, ping HQ from BR2-PC1",
+      "expect": "HQ-R1 loses BR1-R1 and gives up on the tunnel, 3 of 3 replies from BR2",
+      "result": null,
+      "log": null,
+      "text": null
+    },
+    {
+      "id": "F2",
+      "stage": "Tunnel failure",
+      "check": "The tunnel recovers by itself",
+      "command": "Restore the link and time the first reply to BR1-PC1",
+      "expect": "Replies return and OSPF is Full with no manual steps",
+      "result": null,
+      "log": null,
+      "text": null
+    },
+    {
+      "id": "F3",
+      "stage": "Tunnel failure",
+      "check": "The failure is in the central log",
+      "command": "`grep` for the failure and recovery in the HQ-R1 file on HQ-MON1",
+      "expect": "Both events are there",
+      "result": null,
+      "log": null,
+      "text": null
+    },
+    {
+      "id": "A1",
+      "stage": "Simulated attack",
+      "check": "A scan from Guest finds only DNS",
+      "command": "`nmap -sS -p 1-1024` from Guest to four HQ addresses",
+      "expect": "Port 53 on HQ-DC1 is the only open port",
+      "result": null,
+      "log": null,
+      "text": null
+    },
+    {
+      "id": "A2",
+      "stage": "Simulated attack",
+      "check": "Suricata sees the scan",
+      "command": "Read `fast.log` on HQ-MON1",
+      "expect": "A Guest network port scan alert",
+      "result": null,
+      "log": null,
+      "text": null
+    },
+    {
+      "id": "A3",
+      "stage": "Simulated attack",
+      "check": "The scan is blocked and logged",
+      "command": "Read the drop counter on HQ-CORE1 and its file on HQ-MON1",
+      "expect": "The counter rises and the blocked attempts are listed",
+      "result": null,
+      "log": null,
+      "text": null
     }
   ]
 }
