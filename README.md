@@ -22,9 +22,13 @@ live demonstration website.
 
 ## Status
 
-This project is in the planning and design stage. The architecture, site
-layout, and scope are defined in this README. The network build has not
-started, and no part of the design has been implemented yet.
+The headquarters site runs in a Linux lab VM. On 22 December 2026 all 21
+HQ checks passed, and they passed again after I restarted the VM. The
+[verification plan](docs/verification-plan.md) links to the saved output.
+
+Both branch offices, the VPN tunnels and the dashboard are not built yet.
+AWS and dual ISPs are still goals. The web and mail servers are small test
+services, not full products.
 
 ---
 

@@ -2,7 +2,7 @@
 
 `scripts/validate_design.py` writes this file. Pass means the design is consistent on paper. It does not mean the network ran.
 
-Design checks: 11 pass, 0 fail. Live checks: 0 recorded, 35 pending.
+Design checks: 11 pass, 0 fail. Live checks: 22 recorded, 13 pending.
 
 ## Design checks
 
@@ -26,28 +26,28 @@ These come from the [verification plan](verification-plan.md).
 
 | ID | Check | Result |
 |---|---|---|
-| C1 | Core uplink answers | Pending -- needs the live build |
-| C2 | OSPF between HQ-R1 and HQ-CORE1 | Pending -- needs the live build |
-| C3 | HQ-R1 learns every HQ subnet | Pending -- needs the live build |
-| C4 | Only one firewall holds the virtual addresses | Pending -- needs the live build |
-| C5 | Firewall pair in sync | Pending -- needs the live build |
-| C6 | Failover | Pending -- needs the live build |
-| C7 | Recovery after failover | Pending -- needs the live build |
-| H1 | Every HQ device exists | Pending -- needs the live build |
-| H2 | Every HQ host reaches its gateway | Pending -- needs the live build |
-| H3 | DHCP leases for all four HQ scopes | Pending -- needs the live build |
-| H4 | DNS answers from HQ Users | Pending -- needs the live build |
-| H5 | Users reach the DMZ web server | Pending -- needs the live build |
-| H6 | Users reach the DMZ mail server | Pending -- needs the live build |
-| H7 | Users open the file share | Pending -- needs the live build |
-| H8 | The file share is read-only | Pending -- needs the live build |
-| H9 | Users cannot reach Management | Pending -- needs the live build |
-| H10 | Servers cannot start connections to Users | Pending -- needs the live build |
-| H11 | Guest gets DNS but no internal access | Pending -- needs the live build |
-| H12 | DMZ cannot start connections inward | Pending -- needs the live build |
-| H13 | DMZ port outside the rules is closed | Pending -- needs the live build |
-| H14 | Monitoring host sees mirrored traffic | Pending -- needs the live build |
-| H15 | HQ comes back after a restart | Pending -- needs the live build |
+| C1 | Core uplink answers | Pass, [log](../evidence/hq-03/C1.log) |
+| C2 | OSPF between HQ-R1 and HQ-CORE1 | Pass, [log](../evidence/hq-03/C2.log) |
+| C3 | HQ-R1 learns every HQ subnet | Pass, [log](../evidence/hq-03/C3.log) |
+| C4 | Only one firewall holds the virtual addresses | Pass, [log](../evidence/hq-03/C4.log) |
+| C5 | Firewall pair in sync | Pass, [log](../evidence/hq-03/C5.log) |
+| C6 | Failover | Pass, [log](../evidence/hq-03/C6.log) |
+| C7 | Recovery after failover | Pass, [log](../evidence/hq-03/C7.log) |
+| H1 | Every HQ device exists | Pass, [log](../evidence/hq-03/H1.log) |
+| H2 | Every HQ host reaches its gateway | Pass, [log](../evidence/hq-03/H2.log) |
+| H3 | DHCP leases for all four HQ scopes | Pass, [log](../evidence/hq-03/H3.log) |
+| H4 | DNS answers from HQ Users | Pass, [log](../evidence/hq-03/H4.log) |
+| H5 | Users reach the DMZ web server | Pass, [log](../evidence/hq-03/H5.log) |
+| H6 | Users reach the DMZ mail server | Pass, [log](../evidence/hq-03/H6.log) |
+| H7 | Users open the file share | Pass, [log](../evidence/hq-03/H7.log) |
+| H8 | The file share is read-only | Pass, [log](../evidence/hq-03/H8.log) |
+| H9 | Users cannot reach Management | Pass, [log](../evidence/hq-03/H9.log) |
+| H10 | Servers cannot start connections to Users | Pass, [log](../evidence/hq-03/H10.log) |
+| H11 | Guest gets DNS but no internal access | Pass, [log](../evidence/hq-03/H11.log) |
+| H12 | DMZ cannot start connections inward | Pass, [log](../evidence/hq-03/H12.log) |
+| H13 | DMZ port outside the rules is closed | Pass, [log](../evidence/hq-03/H13.log) |
+| H14 | Monitoring host sees mirrored traffic | Pass, [log](../evidence/hq-03/H14.log) |
+| H15 | HQ comes back after a restart | Pass, [logs](../evidence/hq-03/). The VM restarted and I ran all 21 checks again. |
 | B1 | IPsec tunnel to HQ | Pending -- needs the live build |
 | B2 | OSPF over the tunnel | Pending -- needs the live build |
 | B3 | Every BR1 test PC reaches HQ | Pending -- needs the live build |

@@ -1,0 +1,10 @@
+$ ip -n HQ-R1 route
+Tue Dec 22 07:12:02 PM UTC 2026
+10.10.10.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.20.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.30.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.40.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.50.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.10.99.0/24 nhid 8 via 10.255.1.2 dev core proto ospf metric 20 
+10.255.1.0/30 dev core proto kernel scope link src 10.255.1.1 
+exit=0

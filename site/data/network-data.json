@@ -39,7 +39,7 @@
         "Vlan99": "10.10.99.1/24"
       },
       "vlan": null,
-      "draft": true
+      "draft": false
     },
     {
       "name": "HQ-FW1",
@@ -54,7 +54,7 @@
         "sync": "10.255.1.5/30"
       },
       "vlan": null,
-      "draft": true
+      "draft": false
     },
     {
       "name": "HQ-FW2",
@@ -69,7 +69,7 @@
         "sync": "10.255.1.6/30"
       },
       "vlan": null,
-      "draft": true
+      "draft": false
     },
     {
       "name": "HQ-ACC1",
@@ -80,7 +80,7 @@
       "config": "hq-acc1.cfg",
       "addresses": {},
       "vlan": null,
-      "draft": true
+      "draft": false
     },
     {
       "name": "HQ-ACC2",
@@ -91,7 +91,7 @@
       "config": "hq-acc2.cfg",
       "addresses": {},
       "vlan": null,
-      "draft": true
+      "draft": false
     },
     {
       "name": "HQ-WEB1",
@@ -104,7 +104,7 @@
         "data": "10.10.50.10/24"
       },
       "vlan": 50,
-      "draft": true
+      "draft": false
     },
     {
       "name": "HQ-MAIL1",
@@ -117,7 +117,7 @@
         "data": "10.10.50.20/24"
       },
       "vlan": 50,
-      "draft": true
+      "draft": false
     },
     {
       "name": "HQ-DC1",
@@ -130,7 +130,7 @@
         "data": "10.10.20.10/24"
       },
       "vlan": 20,
-      "draft": true
+      "draft": false
     },
     {
       "name": "HQ-FILE1",
@@ -143,7 +143,7 @@
         "data": "10.10.20.20/24"
       },
       "vlan": 20,
-      "draft": true
+      "draft": false
     },
     {
       "name": "HQ-MON1",
@@ -156,7 +156,7 @@
         "data": "10.10.20.30/24"
       },
       "vlan": 20,
-      "draft": true
+      "draft": false
     },
     {
       "name": "BR1-R1",
@@ -709,7 +709,7 @@
       "check": "Core uplink answers",
       "command": "`ip netns exec HQ-R1 ping -c 3 10.255.1.2`",
       "expect": "3 of 3 replies",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/C1.log)"
     },
     {
       "id": "C2",
@@ -717,7 +717,7 @@
       "check": "OSPF between HQ-R1 and HQ-CORE1",
       "command": "`ip netns exec HQ-R1 vtysh -N HQ-R1 -c 'show ip ospf neighbor'`",
       "expect": "4.4.4.4 in Full state",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/C2.log)"
     },
     {
       "id": "C3",
@@ -725,7 +725,7 @@
       "check": "HQ-R1 learns every HQ subnet",
       "command": "`ip -n HQ-R1 route`",
       "expect": "Six HQ /24 routes via 10.255.1.2",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/C3.log)"
     },
     {
       "id": "C4",
@@ -733,15 +733,15 @@
       "check": "Only one firewall holds the virtual addresses",
       "command": "`ip -n HQ-FW1 -br addr` and the same on HQ-FW2",
       "expect": "10.10.40.1 and 10.10.50.1 on HQ-FW1 only",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/C4.log)"
     },
     {
       "id": "C5",
       "stage": "Stage 1: HQ core",
       "check": "Firewall pair in sync",
-      "command": "`ip netns exec HQ-FW2 conntrack -L -p tcp --dport 443` during an open session",
+      "command": "`ip netns exec HQ-FW2 conntrack -L -p tcp --dport 25` during an open mail session",
       "expect": "The same session listed on both firewalls",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/C5.log)"
     },
     {
       "id": "C6",
@@ -749,7 +749,7 @@
       "check": "Failover",
       "command": "Stop keepalived on HQ-FW1, then fetch the web page from HQ Users",
       "expect": "Both virtual addresses move to HQ-FW2 and the page still loads",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/C6.log)"
     },
     {
       "id": "C7",
@@ -757,7 +757,7 @@
       "check": "Recovery after failover",
       "command": "Start keepalived on HQ-FW1 again",
       "expect": "Both virtual addresses return to HQ-FW1",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/C7.log)"
     },
     {
       "id": "H1",
@@ -765,7 +765,7 @@
       "check": "Every HQ device exists",
       "command": "`ip netns list`",
       "expect": "11 HQ names",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H1.log)"
     },
     {
       "id": "H2",
@@ -773,7 +773,7 @@
       "check": "Every HQ host reaches its gateway",
       "command": "`ip netns exec HQ-DC1 ping -c 3 10.10.20.1` and the same on the other hosts",
       "expect": "3 of 3 replies each",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H2.log)"
     },
     {
       "id": "H3",
@@ -781,7 +781,7 @@
       "check": "DHCP leases for all four HQ scopes",
       "command": "`udhcpc -i data -n -q` on a temporary client in VLANs 10, 20, 30 and 99",
       "expect": "One lease from each scope",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H3.log)"
     },
     {
       "id": "H4",
@@ -789,7 +789,7 @@
       "check": "DNS answers from HQ Users",
       "command": "`dig @10.10.20.10 web.lab.local A`",
       "expect": "10.10.50.10",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H4.log)"
     },
     {
       "id": "H5",
@@ -797,7 +797,7 @@
       "check": "Users reach the DMZ web server",
       "command": "`curl https://web.lab.local/` from HQ Users",
       "expect": "HTTP 200",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H5.log)"
     },
     {
       "id": "H6",
@@ -805,7 +805,7 @@
       "check": "Users reach the DMZ mail server",
       "command": "SMTP EHLO to 10.10.50.20 port 25 from HQ Users",
       "expect": "Code 250",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H6.log)"
     },
     {
       "id": "H7",
@@ -813,7 +813,7 @@
       "check": "Users open the file share",
       "command": "`smbclient -N //10.10.20.20/share -c 'get readme.txt'` from HQ Users",
       "expect": "The file arrives and matches the original",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H7.log)"
     },
     {
       "id": "H8",
@@ -821,7 +821,7 @@
       "check": "The file share is read-only",
       "command": "`smbclient -N //10.10.20.20/share -c 'put test.txt'` from HQ Users",
       "expect": "Access denied",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H8.log)"
     },
     {
       "id": "H9",
@@ -829,7 +829,7 @@
       "check": "Users cannot reach Management",
       "command": "TCP 22 to 10.10.30.1 from HQ Users",
       "expect": "Timed out, drop counter rises",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H9.log)"
     },
     {
       "id": "H10",
@@ -837,7 +837,7 @@
       "check": "Servers cannot start connections to Users",
       "command": "TCP to a Users client from HQ-FILE1",
       "expect": "Timed out, drop counter rises",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H10.log)"
     },
     {
       "id": "H11",
@@ -845,7 +845,7 @@
       "check": "Guest gets DNS but no internal access",
       "command": "`dig @10.10.20.10`, then TCP 443, 445 and 22 to HQ addresses from Guest",
       "expect": "DNS answers, every other attempt times out",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H11.log)"
     },
     {
       "id": "H12",
@@ -853,7 +853,7 @@
       "check": "DMZ cannot start connections inward",
       "command": "TCP to 10.10.20.10 port 53 from HQ-WEB1",
       "expect": "Timed out, drop counter rises",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H12.log)"
     },
     {
       "id": "H13",
@@ -861,7 +861,7 @@
       "check": "DMZ port outside the rules is closed",
       "command": "TCP 22 to 10.10.50.10 from HQ Users",
       "expect": "Timed out",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H13.log)"
     },
     {
       "id": "H14",
@@ -869,7 +869,7 @@
       "check": "Monitoring host sees mirrored traffic",
       "command": "Ping 10.10.20.10 from HQ Users, then read the Suricata `fast.log` on HQ-MON1",
       "expect": "At least one alert for each ping",
-      "result": null
+      "result": "Pass, [log](../evidence/hq-03/H14.log)"
     },
     {
       "id": "H15",
@@ -877,7 +877,7 @@
       "check": "HQ comes back after a restart",
       "command": "Restart the VM, then repeat C2, C4, H1 and H5",
       "expect": "Same results with no manual steps",
-      "result": null
+      "result": "Pass, [logs](../evidence/hq-03/). The VM restarted and I ran all 21 checks again."
     },
     {
       "id": "B1",

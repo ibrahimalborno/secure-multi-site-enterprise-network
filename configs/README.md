@@ -1,9 +1,11 @@
-Draft written Nov 28, 2026. Not loaded, not verified.
+HQ checks passed on Dec 22, 2026. The HQ router's VPN part and both branches are still drafts.
 
 # Config set
 
 I wrote these configs from the design draft dated Nov 27, 2026.
-I extended the set later to cover the full device list. A file
+I extended the set later to cover the full device list. The files
+describe each device in router and firewall syntax. The lab runs
+Linux versions of the same devices from `automation/vm/`. A file
 keeps its draft header until its device passes in the lab.
 
 ## How the design fits together

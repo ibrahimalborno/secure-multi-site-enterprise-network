@@ -4,37 +4,39 @@ These are the checks for all 21 devices. I run them in stage order inside the la
 
 Commands run as root in the VM. `ip netns exec NAME` runs a command on that device.
 
+I ran the HQ checks twice on 22 December 2026: [before a VM restart](../evidence/hq-02/) and [after it](../evidence/hq-03/). All 21 passed both times. The Result column links to the second run.
+
 ## Stage 1: HQ core
 
 | ID | Check | Command | Good output | Result |
 |---|---|---|---|---|
-| C1 | Core uplink answers | `ip netns exec HQ-R1 ping -c 3 10.255.1.2` | 3 of 3 replies | [FILL FROM RUN] |
-| C2 | OSPF between HQ-R1 and HQ-CORE1 | `ip netns exec HQ-R1 vtysh -N HQ-R1 -c 'show ip ospf neighbor'` | 4.4.4.4 in Full state | [FILL FROM RUN] |
-| C3 | HQ-R1 learns every HQ subnet | `ip -n HQ-R1 route` | Six HQ /24 routes via 10.255.1.2 | [FILL FROM RUN] |
-| C4 | Only one firewall holds the virtual addresses | `ip -n HQ-FW1 -br addr` and the same on HQ-FW2 | 10.10.40.1 and 10.10.50.1 on HQ-FW1 only | [FILL FROM RUN] |
-| C5 | Firewall pair in sync | `ip netns exec HQ-FW2 conntrack -L -p tcp --dport 443` during an open session | The same session listed on both firewalls | [FILL FROM RUN] |
-| C6 | Failover | Stop keepalived on HQ-FW1, then fetch the web page from HQ Users | Both virtual addresses move to HQ-FW2 and the page still loads | [FILL FROM RUN] |
-| C7 | Recovery after failover | Start keepalived on HQ-FW1 again | Both virtual addresses return to HQ-FW1 | [FILL FROM RUN] |
+| C1 | Core uplink answers | `ip netns exec HQ-R1 ping -c 3 10.255.1.2` | 3 of 3 replies | Pass, [log](../evidence/hq-03/C1.log) |
+| C2 | OSPF between HQ-R1 and HQ-CORE1 | `ip netns exec HQ-R1 vtysh -N HQ-R1 -c 'show ip ospf neighbor'` | 4.4.4.4 in Full state | Pass, [log](../evidence/hq-03/C2.log) |
+| C3 | HQ-R1 learns every HQ subnet | `ip -n HQ-R1 route` | Six HQ /24 routes via 10.255.1.2 | Pass, [log](../evidence/hq-03/C3.log) |
+| C4 | Only one firewall holds the virtual addresses | `ip -n HQ-FW1 -br addr` and the same on HQ-FW2 | 10.10.40.1 and 10.10.50.1 on HQ-FW1 only | Pass, [log](../evidence/hq-03/C4.log) |
+| C5 | Firewall pair in sync | `ip netns exec HQ-FW2 conntrack -L -p tcp --dport 25` during an open mail session | The same session listed on both firewalls | Pass, [log](../evidence/hq-03/C5.log) |
+| C6 | Failover | Stop keepalived on HQ-FW1, then fetch the web page from HQ Users | Both virtual addresses move to HQ-FW2 and the page still loads | Pass, [log](../evidence/hq-03/C6.log) |
+| C7 | Recovery after failover | Start keepalived on HQ-FW1 again | Both virtual addresses return to HQ-FW1 | Pass, [log](../evidence/hq-03/C7.log) |
 
 ## Stage 2: HQ access and services
 
 | ID | Check | Command | Good output | Result |
 |---|---|---|---|---|
-| H1 | Every HQ device exists | `ip netns list` | 11 HQ names | [FILL FROM RUN] |
-| H2 | Every HQ host reaches its gateway | `ip netns exec HQ-DC1 ping -c 3 10.10.20.1` and the same on the other hosts | 3 of 3 replies each | [FILL FROM RUN] |
-| H3 | DHCP leases for all four HQ scopes | `udhcpc -i data -n -q` on a temporary client in VLANs 10, 20, 30 and 99 | One lease from each scope | [FILL FROM RUN] |
-| H4 | DNS answers from HQ Users | `dig @10.10.20.10 web.lab.local A` | 10.10.50.10 | [FILL FROM RUN] |
-| H5 | Users reach the DMZ web server | `curl https://web.lab.local/` from HQ Users | HTTP 200 | [FILL FROM RUN] |
-| H6 | Users reach the DMZ mail server | SMTP EHLO to 10.10.50.20 port 25 from HQ Users | Code 250 | [FILL FROM RUN] |
-| H7 | Users open the file share | `smbclient -N //10.10.20.20/share -c 'get readme.txt'` from HQ Users | The file arrives and matches the original | [FILL FROM RUN] |
-| H8 | The file share is read-only | `smbclient -N //10.10.20.20/share -c 'put test.txt'` from HQ Users | Access denied | [FILL FROM RUN] |
-| H9 | Users cannot reach Management | TCP 22 to 10.10.30.1 from HQ Users | Timed out, drop counter rises | [FILL FROM RUN] |
-| H10 | Servers cannot start connections to Users | TCP to a Users client from HQ-FILE1 | Timed out, drop counter rises | [FILL FROM RUN] |
-| H11 | Guest gets DNS but no internal access | `dig @10.10.20.10`, then TCP 443, 445 and 22 to HQ addresses from Guest | DNS answers, every other attempt times out | [FILL FROM RUN] |
-| H12 | DMZ cannot start connections inward | TCP to 10.10.20.10 port 53 from HQ-WEB1 | Timed out, drop counter rises | [FILL FROM RUN] |
-| H13 | DMZ port outside the rules is closed | TCP 22 to 10.10.50.10 from HQ Users | Timed out | [FILL FROM RUN] |
-| H14 | Monitoring host sees mirrored traffic | Ping 10.10.20.10 from HQ Users, then read the Suricata `fast.log` on HQ-MON1 | At least one alert for each ping | [FILL FROM RUN] |
-| H15 | HQ comes back after a restart | Restart the VM, then repeat C2, C4, H1 and H5 | Same results with no manual steps | [FILL FROM RUN] |
+| H1 | Every HQ device exists | `ip netns list` | 11 HQ names | Pass, [log](../evidence/hq-03/H1.log) |
+| H2 | Every HQ host reaches its gateway | `ip netns exec HQ-DC1 ping -c 3 10.10.20.1` and the same on the other hosts | 3 of 3 replies each | Pass, [log](../evidence/hq-03/H2.log) |
+| H3 | DHCP leases for all four HQ scopes | `udhcpc -i data -n -q` on a temporary client in VLANs 10, 20, 30 and 99 | One lease from each scope | Pass, [log](../evidence/hq-03/H3.log) |
+| H4 | DNS answers from HQ Users | `dig @10.10.20.10 web.lab.local A` | 10.10.50.10 | Pass, [log](../evidence/hq-03/H4.log) |
+| H5 | Users reach the DMZ web server | `curl https://web.lab.local/` from HQ Users | HTTP 200 | Pass, [log](../evidence/hq-03/H5.log) |
+| H6 | Users reach the DMZ mail server | SMTP EHLO to 10.10.50.20 port 25 from HQ Users | Code 250 | Pass, [log](../evidence/hq-03/H6.log) |
+| H7 | Users open the file share | `smbclient -N //10.10.20.20/share -c 'get readme.txt'` from HQ Users | The file arrives and matches the original | Pass, [log](../evidence/hq-03/H7.log) |
+| H8 | The file share is read-only | `smbclient -N //10.10.20.20/share -c 'put test.txt'` from HQ Users | Access denied | Pass, [log](../evidence/hq-03/H8.log) |
+| H9 | Users cannot reach Management | TCP 22 to 10.10.30.1 from HQ Users | Timed out, drop counter rises | Pass, [log](../evidence/hq-03/H9.log) |
+| H10 | Servers cannot start connections to Users | TCP to a Users client from HQ-FILE1 | Timed out, drop counter rises | Pass, [log](../evidence/hq-03/H10.log) |
+| H11 | Guest gets DNS but no internal access | `dig @10.10.20.10`, then TCP 443, 445 and 22 to HQ addresses from Guest | DNS answers, every other attempt times out | Pass, [log](../evidence/hq-03/H11.log) |
+| H12 | DMZ cannot start connections inward | TCP to 10.10.20.10 port 53 from HQ-WEB1 | Timed out, drop counter rises | Pass, [log](../evidence/hq-03/H12.log) |
+| H13 | DMZ port outside the rules is closed | TCP 22 to 10.10.50.10 from HQ Users | Timed out | Pass, [log](../evidence/hq-03/H13.log) |
+| H14 | Monitoring host sees mirrored traffic | Ping 10.10.20.10 from HQ Users, then read the Suricata `fast.log` on HQ-MON1 | At least one alert for each ping | Pass, [log](../evidence/hq-03/H14.log) |
+| H15 | HQ comes back after a restart | Restart the VM, then repeat C2, C4, H1 and H5 | Same results with no manual steps | Pass, [logs](../evidence/hq-03/). The VM restarted and I ran all 21 checks again. |
 
 ## Stage 3: Branch 1
 

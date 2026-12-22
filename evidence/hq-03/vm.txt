@@ -1,0 +1,18 @@
+2026-12-22 19:14:24
+               total        used        free      shared  buff/cache   available
+Mem:            3915         458        3415           1         256        3457
+Swap:           3914           0        3914
+  UNIT               LOAD   ACTIVE SUB     DESCRIPTION
+  lab-dns.service    loaded active running /usr/sbin/dnsmasq -k --conf-file=/run/multisite-services/hq-dc1.conf
+  lab-file.service   loaded active running /usr/sbin/smbd --foreground --no-process-group --configfile=/run/multisite-services/hq-smb.conf
+  lab-mail.service   loaded active running /usr/bin/python3 -m aiosmtpd -n -l 10.10.50.20:25 -c aiosmtpd.handlers.Sink
+  lab-relay.service  loaded active running /usr/sbin/dnsmasq -k --conf-file=/run/multisite-services/hq-relay.conf
+  lab-sensor.service loaded active running /usr/bin/suricata -c /etc/suricata/suricata.yaml --pcap=mirror --runmode=single -S /run/multisite-services/mirror.rules -l /run/multisite-services/sensor
+  lab-web.service    loaded active running /usr/bin/python3 /usr/local/lib/multisite/web.py 10.10.50.10 /var/lib/multisite/web /var/lib/multisite/web.crt /var/lib/multisite/web.key
+
+Legend: LOAD   → Reflects whether the unit definition was properly loaded.
+        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.
+        SUB    → The low-level unit activation state, values depend on unit type.
+
+6 loaded units listed. Pass --all to see loaded but inactive units, too.
+To show all installed unit files use 'systemctl list-unit-files'.
