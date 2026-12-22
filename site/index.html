@@ -28,10 +28,11 @@
 <dl>
 <dt>Why</dt><dd>Small companies often grow one office at a time. They end up with flat networks and no record of what can reach what. I wanted separate networks, encrypted links and proof that the rules work.</dd>
 <dt>What</dt><dd>A headquarters and two branches inside one Linux VM. It has a backup firewall, a VPN tunnel from each branch, central logs and a script that tests all of it.</dd>
-<dt>With</dt><dd>VLANs, OSPF, IPsec, firewall rules and failover, DHCP, DNS, Suricata, rsyslog, Linux, Bash and Python.</dd>
+<dt>With</dt><dd id="tools">VLANs, OSPF, IPsec, firewall rules and failover, DHCP, DNS, Suricata, rsyslog, Linux, Bash and Python.</dd>
 <dt>Oops</dt><dd>My first failover test passed, but my own script then left the main firewall's failover service stopped. I only noticed because I checked again afterwards.</dd>
 <dt>So now</dt><dd>I check the state after a test too, and I keep the output so I can prove what happened.</dd>
 </dl></section>
+<div class="ticker" id="ticker" aria-hidden="true"></div>
 
 <section id="reach" class="blue"><h2>Who gets through?</h2>
 <p>Pick any two networks. This traces the design data, not live traffic.</p>
@@ -53,7 +54,7 @@
 <section id="decisions" class="ink"><h2>Why I built it this way</h2><div class="cards" id="decision-list" tabindex="0" role="region" aria-label="Design decisions, scroll sideways"></div></section>
 
 <section id="replicate"><h2>Build your own</h2><ol id="steps"></ol></section>
-<footer><b>Ibrahim Alborno</b><!-- Replace # with the portfolio address. --><a href="#">Back to portfolio</a><a href="https://github.com/ibrahimalborno/secure-multi-site-enterprise-network">GitHub repo</a><a href="#top">Break it again</a></footer>
+<footer><b>Ibrahim Alborno</b><!-- Replace # with the portfolio address. --><a href="#">Back to portfolio</a><a href="https://github.com/ibrahimalborno/secure-multi-site-enterprise-network">GitHub repo</a><a class="again" href="#top">Break it again</a></footer>
 <dialog id="reader" aria-labelledby="reader-title"><form method="dialog"><button>Close</button></form><h2 id="reader-title"></h2><p id="reader-note"></p><pre id="reader-text" tabindex="0"></pre></dialog>
 <noscript>This page needs JavaScript to load the design data.</noscript>
 </body></html>

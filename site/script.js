@@ -386,6 +386,79 @@ function racks(data) {
     el('p', {}, t.checks.map(id => data.live_checks.find(c => c.id === id)).map(c => `${c.check}: ${c.result ? c.text.split(/[.,]/)[0] : 'not run'}`).join('. ') + '.'))));
 }
 
+// Small moving drawings for the decision cards, matched by title.
+const mover = (path, time, start = 0, extra = '') => `<g class="mover">${extra || '<circle r="7" class="pop"/>'}<animateMotion dur="${time}s" begin="-${start}s" repeatCount="indefinite" path="${path}"/></g>`;
+const box = (x, y, w, h, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" ${more}/>`;
+const cycle = (values, time, name = 'opacity') => `<animate attributeName="${name}" values="${values}" dur="${time}s" repeatCount="indefinite" calcMode="discrete"/>`;
+const wall = (x, more = '') => `<g>${box(x, 45, 44, 70, 'class="solid"')}<path class="cut" d="M${x} 68h44M${x} 92h44M${x + 22} 45v23M${x + 12} 68v24M${x + 30} 92v23"/>${more}</g>`;
+const drawings = [
+  ['VLANs', () => [30, 62, 94, 126].map((y, i) => `<path d="M20 ${y}H300"/>${mover(`M20 ${y}H300`, 3 + i * 0.7, i)}${mover(`M20 ${y}H300`, 3 + i * 0.7, i + 1.8)}`).join('')],
+  ['Inter-VLAN', () => `<path d="M20 36H130M20 80H130M20 124H130M190 36H300M190 80H300M190 124H300"/>${mover('M20 36H130L190 124H300', 3)}${mover('M20 124H130L190 80H300', 3, 1)}${mover('M20 80H130L190 36H300', 3, 2)}${box(126, 20, 68, 120, 'class="solid"')}`],
+  ['access rules', () => `<path d="M20 50H300M20 112H150"/><path class="thick" d="M168 14V34M168 66V146"/>${mover('M20 50H300', 2.6)}${mover('M20 112H150H20', 2.6, 0.6)}`],
+  ['DHCP', () => `<path d="M92 80H222"/>${box(24, 48, 66, 46)}<path d="M14 106H100"/>${box(226, 28, 62, 104, 'class="solid"')}<path class="cut" d="M240 52h34M240 72h34M240 92h34"/>${mover('M104 80H212V80H104', 3.4, 0, `<circle r="17" class="pop"/><text class="tag" y="6">?${cycle('1;0', 3.4)}</text><text class="tag" y="6">IP${cycle('0;1', 3.4)}</text>`)}`],
+  ['File sharing', () => `<path class="solid" d="M24 44h40l12 14h52v74H24z"/>${box(218, 48, 72, 50)}<path d="M206 112H302"/>${mover('M76 84C130 20 190 20 254 72', 2.8, 0, '<path class="page" d="M-13-17H6L13-9V17H-13zM-6-3H6M-6 5H6"/>')}`],
+  ['high availability', () => `<path d="M20 80H70M250 80H300M70 80L110 80M70 80L70 80"/>${wall(98, cycle('1;1;.18;.18;1', 6))}${wall(182, cycle('.45;.45;1;1;.45', 6))}<path class="line" d="M20 80H98M142 80C160 80 160 24 204 24S250 80 300 80">${cycle('1;1;0;0;1', 6)}</path><path class="line" d="M20 80C60 80 70 136 120 136S160 80 182 80M226 80H300">${cycle('0;0;1;1;0', 6)}</path>`],
+  ['VPNs', () => `<path class="tube" d="M160 40L62 118M160 40L258 118"/>${mover('M62 118L160 40L62 118', 3.2)}${mover('M258 118L160 40L258 118', 3.2, 1.4)}${[[160, 40], [62, 118], [258, 118]].map(([x, y]) => box(x - 30, y - 20, 60, 40, 'class="solid"')).join('')}`],
+  ['IP plan', () => `<text class="ip" x="160" y="94">10.<tspan class="octet">10</tspan>.20.0${cycle('1;0;0', 4.5)}</text><text class="ip" x="160" y="94" opacity="0">10.<tspan class="octet">20</tspan>.20.0${cycle('0;1;0', 4.5)}</text><text class="ip" x="160" y="94" opacity="0">10.<tspan class="octet">30</tspan>.20.0${cycle('0;0;1', 4.5)}</text>`],
+  ['Linux build', () => `${box(58, 10, 204, 140)}${Array.from({ length: 21 }, (_, i) => `<rect class="${i % 5 ? 'solid' : 'pop'}" x="${74 + (i % 7) * 25}" y="${32 + Math.floor(i / 7) * 36}" width="19" height="26" rx="3">${`<animate attributeName="opacity" values="1;.25;1" dur="2.4s" begin="-${((i * 0.37) % 2.4).toFixed(2)}s" repeatCount="indefinite"/>`}</rect>`).join('')}`],
+  ['Monitoring', () => `<path d="M20 92H90L104 60L122 122L138 92H190L202 22L222 138L236 92H300"/><circle cx="202" cy="22" r="7" class="pop"/><circle cx="202" cy="22" r="9" class="ringing"><animate attributeName="r" values="9;26" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.6s" repeatCount="indefinite"/></circle>${mover('M20 0H300', 3.2, 0, '<path class="scan" d="M0 12V148"/>')}`],
+  ['Left out', () => `<g class="ghost">${box(26, 54, 70, 52)}${box(224, 14, 70, 52)}${box(224, 94, 70, 52)}<path d="M96 72L224 40M96 88L224 120"/><animate attributeName="stroke-dashoffset" values="0;-28" dur="1.6s" repeatCount="indefinite"/></g>`],
+];
+const pictures = [];
+function drawing(title) {
+  const found = drawings.find(([key]) => title.includes(key));
+  if (!found) return '';
+  const holder = el('div', { className: 'picture', ariaHidden: 'true', innerHTML: `<svg viewBox="0 0 320 160">${found[1]()}</svg>` });
+  if (calm.matches) holder.querySelectorAll('.mover,animate').forEach(part => part.remove());
+  pictures.push(holder.firstChild);
+  return holder;
+}
+
+// A small line of facts above each section, taken from the data.
+function captions(data) {
+  const done = data.live_checks.filter(c => c.result?.startsWith('Pass')).length;
+  const lines = {
+    story: ['The story', data.sites.join(' / '), `${data.sites.length} offices`],
+    reach: ['Access rules', `${data.vlans.length} networks`, `${data.vlans.length * (data.vlans.length - 1)} routes`],
+    proof: ['Live checks', 'Saved output', `${done} / ${data.live_checks.length}`],
+    devices: ['Devices', data.sites.join(' / '), `${data.devices.length} configs`],
+    decisions: ['Decisions', 'Scroll sideways', `${data.decisions.length} cards`],
+    replicate: ['Build guide', 'Free tools', `${data.build_steps.length} steps`],
+  };
+  for (const [id, parts] of Object.entries(lines)) $(id).prepend(el('div', { className: 'caption' }, ...parts.map(part => el('span', {}, part))));
+}
+
+function ticker() {
+  const words = $('tools').textContent.replace(/\.$/, '').split(/, | and (?=\S+$)/);
+  $('ticker').append(...[0, 1].map(() => el('div', {}, ...words.map(word => el('span', {}, word)))));
+}
+
+// The menu follows along once the top of the page is out of view.
+function dock() {
+  const stage = document.querySelector('.stage');
+  const bar = el('nav', { className: 'dock', ariaLabel: 'Page sections', inert: true }, el('i'),
+    ...[...document.querySelectorAll('header nav a')].map(a => el('a', { href: a.getAttribute('href') }, a.textContent)));
+  document.body.append(bar);
+  const links = [...bar.querySelectorAll('a')], marker = bar.firstChild;
+  let now = null;
+  const update = () => {
+    const shown = stage.getBoundingClientRect().bottom < 40;
+    bar.classList.toggle('shown', shown);
+    bar.inert = !shown;
+    let active = links[0];
+    for (const link of links) if (document.querySelector(link.getAttribute('href')).getBoundingClientRect().top < innerHeight * 0.4) active = link;
+    if (active === now) return;
+    now = active;
+    links.forEach(link => link === active ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'));
+    marker.style.width = `${active.offsetWidth}px`;
+    marker.style.transform = `translateX(${active.offsetLeft}px)`;
+    bar.scrollTo({ left: active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
+  };
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', () => { now = null; update(); });
+  update();
+}
+
 // Headings rise word by word. The text itself stays the same.
 function splitWords(heading) {
   const words = heading.textContent.trim().split(/\s+/);
@@ -438,8 +511,28 @@ function motion() {
   }) });
   document.querySelectorAll('dl dt').forEach(dt => {
     enter(dt, [dt], { transform: 'translateX(-70px)' }, 0);
-    enter(dt.nextElementSibling, [dt.nextElementSibling], { transform: 'translateX(70px)' }, 0, { delay: 80 });
   });
+  // Each answer lights up word by word as it moves up the screen.
+  const answers = [...document.querySelectorAll('dl dd')].map(dd => {
+    const words = dd.textContent.trim().split(/\s+/).map(word => el('span', { className: 'lit' }, word));
+    dd.replaceChildren(...words.flatMap((word, i) => i ? [' ', word] : [word]));
+    return { dd, words };
+  });
+  const light = () => {
+    for (const { dd, words } of answers) {
+      const { top, height } = dd.getBoundingClientRect();
+      const part = (innerHeight * 0.88 - top) / (innerHeight * 0.33 + height);
+      words.forEach((word, i) => word.classList.toggle('dim', i / words.length >= part));
+    }
+  };
+  light();
+  addEventListener('scroll', light, { passive: true });
+  addEventListener('resize', light);
+  // Drawings rest while the cards are out of view.
+  setInterval(() => {
+    const { top, bottom } = $('decision-list').getBoundingClientRect(), seen = top < innerHeight && bottom > 0;
+    pictures.forEach(svg => seen ? svg.unpauseAnimations() : svg.pauseAnimations());
+  }, 400);
   const cells = [...$('matrix').querySelectorAll('button')], size = Math.sqrt(cells.length);
   enter($('matrix'), cells, { transform: 'scale(0) rotate(90deg)' }, i => (Math.floor(i / size) + i % size) * 45, { duration: 450, easing: spring });
   document.querySelectorAll('.tiles').forEach(row => enter(row, [...row.children], { transform: 'perspective(700px) rotateX(-95deg)' }, 45, { duration: 520, easing: spring }));
@@ -455,9 +548,12 @@ readText('data/network-data.json').then(JSON.parse).then(data => {
   story(data);
   disasters(data, world(data));
   for (const view of [reach, proof, racks]) view(data);
-  $('decision-list').append(...data.decisions.map(d => el('article', {}, el('h3', {}, d.title), el('p', {}, plain(d.text)))));
+  $('decision-list').append(...data.decisions.map(d => el('article', {}, drawing(d.title), el('h3', {}, d.title), el('p', {}, plain(d.text)))));
   $('steps').append(...data.build_steps.map(step => el('li', {}, plain(step))));
+  captions(data);
+  ticker();
   motion();
+  dock();
 }).catch(error => {
   console.error(error);
   $('intro').textContent = 'I could not load the design data. Open this page through a web server, not as a file.';
