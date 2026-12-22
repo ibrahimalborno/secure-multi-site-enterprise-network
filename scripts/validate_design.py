@@ -364,9 +364,9 @@ def read_stories(live):
                      if re.search(step["match"], line)][:step.get("limit", 6)]
             if not found:
                 raise SystemExit(f"{source.name} has no line for the replay step '{step['title']}'")
-            steps.append(dict(title=step["title"], text=step["text"], check=step["check"], lines=found))
+            steps.append(dict(title=step["title"], text=step["text"], check=step["check"], lines=found, scene=step["scene"]))
         else:
-            stories.append(dict(title=story["title"], text=story["text"], steps=steps))
+            stories.append(dict(title=story["title"], text=story["text"], button=story["button"], pin=story["pin"], steps=steps))
     return stories
 
 

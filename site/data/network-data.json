@@ -861,6 +861,8 @@
     {
       "title": "The main firewall stops",
       "text": "I stopped the main firewall while a mail session was open.",
+      "button": "Kill the main firewall",
+      "pin": "HQ-FW1",
       "steps": [
         {
           "title": "Before",
@@ -870,7 +872,16 @@
             "$ ip -n HQ-FW1 -br addr",
             "inside@if9       UP             10.10.40.3/24 10.10.40.1/24 fe80::5016:81ff:fe0c:22ed/64",
             "dmz@if10         UP             10.10.50.2/24 10.10.50.1/24 fe80::30e3:4bff:fed5:5177/64"
-          ]
+          ],
+          "scene": {
+            "good": [
+              [
+                "HQ-ACC1",
+                "HQ-FW1",
+                "HQ-MAIL1"
+              ]
+            ]
+          }
         },
         {
           "title": "Both firewalls know the session",
@@ -881,7 +892,20 @@
             "tcp      6 431999 ESTABLISHED src=10.10.10.137 dst=10.10.50.20 sport=60942 dport=25 src=10.10.50.20 dst=10.10.10.137 sport=25 dport=60942 [ASSURED] mark=0 use=1",
             "$ in_ns HQ-FW2 conntrack -L -p tcp --dport 25",
             "tcp      6 431999 ESTABLISHED src=10.10.10.137 dst=10.10.50.20 sport=60942 dport=25 src=10.10.50.20 dst=10.10.10.137 sport=25 dport=60942 [ASSURED] mark=0 use=1"
-          ]
+          ],
+          "scene": {
+            "good": [
+              [
+                "HQ-ACC1",
+                "HQ-FW1",
+                "HQ-MAIL1"
+              ],
+              [
+                "HQ-FW1",
+                "HQ-FW2"
+              ]
+            ]
+          }
         },
         {
           "title": "The backup takes over",
@@ -892,7 +916,19 @@
             "$ ip -n HQ-FW2 -br addr",
             "inside@if11      UP             10.10.40.4/24 10.10.40.1/24 fe80::687d:e1ff:fee2:82ad/64",
             "dmz@if12         UP             10.10.50.3/24 10.10.50.1/24 fe80::64b2:48ff:feff:1ea7/64"
-          ]
+          ],
+          "scene": {
+            "down": [
+              "HQ-FW1"
+            ],
+            "good": [
+              [
+                "HQ-ACC1",
+                "HQ-FW2",
+                "HQ-MAIL1"
+              ]
+            ]
+          }
         },
         {
           "title": "Users keep working",
@@ -901,7 +937,19 @@
           "lines": [
             "<!doctype html><title>web.lab.local</title><h1>HQ-WEB1</h1>",
             "status 200"
-          ]
+          ],
+          "scene": {
+            "down": [
+              "HQ-FW1"
+            ],
+            "good": [
+              [
+                "HQ-ACC1",
+                "HQ-FW2",
+                "HQ-WEB1"
+              ]
+            ]
+          }
         },
         {
           "title": "The open session survived",
@@ -910,7 +958,19 @@
           "lines": [
             "before 250",
             "after 250"
-          ]
+          ],
+          "scene": {
+            "down": [
+              "HQ-FW1"
+            ],
+            "good": [
+              [
+                "HQ-ACC1",
+                "HQ-FW2",
+                "HQ-MAIL1"
+              ]
+            ]
+          }
         },
         {
           "title": "The main firewall returns",
@@ -921,13 +981,24 @@
             "inside@if9       UP             10.10.40.3/24 10.10.40.1/24 fe80::5016:81ff:fe0c:22ed/64",
             "dmz@if10         UP             10.10.50.2/24 10.10.50.1/24 fe80::30e3:4bff:fed5:5177/64",
             "$ ip -n HQ-FW2 -br addr"
-          ]
+          ],
+          "scene": {
+            "good": [
+              [
+                "HQ-ACC1",
+                "HQ-FW1",
+                "HQ-MAIL1"
+              ]
+            ]
+          }
         }
       ]
     },
     {
       "title": "The Branch 1 link is cut",
       "text": "I dropped every packet on the Branch 1 WAN link, waited for both ends to notice, then restored it.",
+      "button": "Cut the Branch 1 cable",
+      "pin": "BR1-R1",
       "steps": [
         {
           "title": "The link goes down",
@@ -938,7 +1009,18 @@
             "20:59:13 HQ-R1 dropped its OSPF neighbor BR1-R1 after 37.1 seconds",
             "20:59:13 HQ-R1 gave up on the Branch 1 tunnel, seen 37.2 seconds after the cut",
             "20:59:15 Restored the Branch 1 WAN link"
-          ]
+          ],
+          "scene": {
+            "cut": [
+              "BR1-R1"
+            ],
+            "bad": [
+              [
+                "BR1-PC1",
+                "BR1-R1"
+              ]
+            ]
+          }
         },
         {
           "title": "Branch 2 is not affected",
@@ -947,7 +1029,24 @@
           "lines": [
             "$ in_ns BR2-PC1 ping -c 3 10.10.20.10",
             "3 packets transmitted, 3 received, 0% packet loss, time 2045ms"
-          ]
+          ],
+          "scene": {
+            "cut": [
+              "BR1-R1"
+            ],
+            "good": [
+              [
+                "BR2-PC1",
+                "HQ-DC1"
+              ]
+            ],
+            "bad": [
+              [
+                "BR1-PC1",
+                "BR1-R1"
+              ]
+            ]
+          }
         },
         {
           "title": "Recovery",
@@ -957,7 +1056,15 @@
             "20:58:36 Cut the Branch 1 WAN link",
             "20:59:28 First reply 12.2 seconds after the link came back. No replies for 51.6 seconds in total.",
             "264 packets transmitted, 17 received, +7 errors, 93.5606% packet loss, time 54761ms"
-          ]
+          ],
+          "scene": {
+            "good": [
+              [
+                "BR1-PC1",
+                "HQ-DC1"
+              ]
+            ]
+          }
         },
         {
           "title": "What the monitoring host saw",
@@ -966,13 +1073,26 @@
           "lines": [
             "2026-12-22T20:59:10+00:00 HQ-R1 ike: Dec 22 20:59:10 08[IKE] giving up after 3 retransmits",
             "2026-12-22T20:59:16+00:00 HQ-R1 ike: Dec 22 20:59:16 05[IKE] IKE_SA br1[3] established between 198.51.100.1[198.51.100.1]...198.51.100.2[198.51.100.2]"
-          ]
+          ],
+          "scene": {
+            "good": [
+              [
+                "HQ-R1",
+                "HQ-MON1"
+              ]
+            ],
+            "alert": [
+              "HQ-MON1"
+            ]
+          }
         }
       ]
     },
     {
       "title": "A scan from the Guest network",
       "text": "I scanned four HQ addresses from Guest. It stayed inside my lab VM.",
+      "button": "Attack from Guest",
+      "pin": "HQ-ACC1",
       "steps": [
         {
           "title": "What the scan found",
@@ -988,7 +1108,23 @@
             "Not shown: 1024 filtered tcp ports (no-response)",
             "Nmap scan report for 10.10.50.10",
             "Not shown: 1024 filtered tcp ports (no-response)"
-          ]
+          ],
+          "scene": {
+            "good": [
+              [
+                "HQ-ACC1",
+                "HQ-CORE1",
+                "HQ-ACC1",
+                "HQ-DC1"
+              ]
+            ],
+            "bad": [
+              [
+                "HQ-ACC1",
+                "HQ-CORE1"
+              ]
+            ]
+          }
         },
         {
           "title": "Suricata raised an alert",
@@ -997,7 +1133,24 @@
           "lines": [
             "12/22/2026-20:58:15.307078  [**] [1:1000002:1] Guest network port scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.99.250:59561 -> 10.10.20.10:111",
             "12/22/2026-20:58:23.866185  [**] [1:1000002:1] Guest network port scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.99.250:59563 -> 10.10.20.20:500"
-          ]
+          ],
+          "scene": {
+            "bad": [
+              [
+                "HQ-ACC1",
+                "HQ-CORE1"
+              ]
+            ],
+            "good": [
+              [
+                "HQ-CORE1",
+                "HQ-MON1"
+              ]
+            ],
+            "alert": [
+              "HQ-MON1"
+            ]
+          }
         },
         {
           "title": "The core switch blocked it",
@@ -1009,7 +1162,18 @@
             "2026-12-22T20:58:14+00:00 HQ-CORE1 blocked: Dec 22 20:58:13 multisite-lab guest-drop  IN=br99 OUT=br20 MAC=6a:24:49:28:00:34:2a:ba:39:3a:ea:f6:08:00 SRC=10.10.9",
             "2026-12-22T20:58:14+00:00 HQ-CORE1 blocked: Dec 22 20:58:13 multisite-lab guest-drop  IN=br99 OUT=br40 MAC=6a:24:49:28:00:34:2a:ba:39:3a:ea:f6:08:00 SRC=10.10.9",
             "2026-12-22T20:58:14+00:00 HQ-CORE1 blocked: Dec 22 20:58:13 multisite-lab guest-drop  IN=br99 OUT=br20 MAC=6a:24:49:28:00:34:2a:ba:39:3a:ea:f6:08:00 SRC=10.10.9"
-          ]
+          ],
+          "scene": {
+            "bad": [
+              [
+                "HQ-ACC1",
+                "HQ-CORE1"
+              ]
+            ],
+            "alert": [
+              "HQ-CORE1"
+            ]
+          }
         }
       ]
     }

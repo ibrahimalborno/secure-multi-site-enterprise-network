@@ -2,107 +2,58 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A three-site company network with VLANs, OSPF, IPsec tunnels and saved test results.">
+<meta name="description" content="Break a three-site company network and see what really happened when I did it in my lab.">
 <title>Secure Multi-Site Enterprise Network</title>
 <link rel="stylesheet" href="./styles.css">
 <script defer src="./script.js"></script>
 </head><body>
-<header><b><i></i>Ibrahim Alborno</b><nav aria-label="Views"><a href="#replay">Failure tests</a><a href="#topology">Topology</a><a href="#devices">Devices</a><a href="#vpn">VPN</a><a href="#walk">Packet walk</a><a href="#checks">Verification</a><a href="#decisions">Decisions</a><a href="#replicate">Replicate</a></nav></header>
-<main>
-<div class="hero" id="dashboard"><div>
-<small>Project / Networking</small>
-<h1>Secure <mark>Multi-Site</mark> Enterprise Network</h1>
-<p id="intro">Loading the design data.</p>
-<div class="status" id="status" role="status"></div>
-<a class="pill" href="#topology">Explore topology ↘</a> <a class="pill light" href="#checks">Test results ↓</a>
-</div><div class="art"><svg viewBox="0 0 540 475" role="group" aria-label="Select a site to explore its IP plan">
-<circle cx="270" cy="220" r="175" fill="#dad9d2"/>
-<g fill="none" stroke="#141414" stroke-width="10" stroke-linejoin="round"><path id="route" d="M105 335V280L270 195 435 280V335"/><use href="#route" stroke="#fff" stroke-width="4" stroke-dasharray="8 7"/></g>
-<g font-size="16" fill="#141414" font-weight="bold"><text x="46" y="202">IPsec VPN</text><text x="410" y="202">IPsec VPN</text></g>
-<a href="#topology" data-slot="1"><g transform="translate(270 199)">
-<path fill="#141414" d="M-76 26 0 -13 76 26 76 41 0 80 -76 41Z"/>
-<g transform="translate(0 0)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
-<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
-<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
-<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
-<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
-<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g><g transform="translate(0 -29)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
-<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
-<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
-<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
-<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
-<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g><g transform="translate(0 -58)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
-<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
-<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
-<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
-<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
-<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g><g transform="translate(0 -87)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
-<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
-<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
-<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
-<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
-<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g>
-<g transform="translate(0 -160)"><rect x="-40" y="-18" width="80" height="36" rx="18" fill="#3155e7" stroke="#141414" stroke-width="2.6"/><text text-anchor="middle" y="7" font-size="20" font-weight="bold" fill="#fff"></text></g></g></a>
-<a href="#topology" data-slot="0"><g transform="translate(105 357)">
-<path fill="#141414" d="M-76 26 0 -13 76 26 76 41 0 80 -76 41Z"/>
-<g transform="translate(0 0)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
-<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
-<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
-<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
-<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
-<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g><g transform="translate(0 -29)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
-<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
-<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
-<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
-<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
-<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g>
-<g transform="translate(0 -102)"><rect x="-40" y="-18" width="80" height="36" rx="18" fill="#3155e7" stroke="#141414" stroke-width="2.6"/><text text-anchor="middle" y="7" font-size="20" font-weight="bold" fill="#fff"></text></g></g></a>
-<a href="#topology" data-slot="2"><g transform="translate(435 357)">
-<path fill="#141414" d="M-76 26 0 -13 76 26 76 41 0 80 -76 41Z"/>
-<g transform="translate(0 0)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
-<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
-<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
-<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
-<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
-<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g><g transform="translate(0 -29)" stroke="#141414" stroke-width="2.6" stroke-linejoin="round">
-<path fill="#3155e7" d="M-67 0 0 -34 67 0 0 34Z"/>
-<path fill="#141414" d="M0 34 67 0V23L0 57Z"/>
-<path fill="white" d="M-67 0 0 34V57L-67 23Z"/>
-<path d="M-55 17l22 11" stroke-width="5" stroke-linecap="round"/>
-<circle cx="-14" cy="38" r="4" fill="#3155e7"/></g>
-<g transform="translate(0 -102)"><rect x="-40" y="-18" width="80" height="36" rx="18" fill="#3155e7" stroke="#141414" stroke-width="2.6"/><text text-anchor="middle" y="7" font-size="20" font-weight="bold" fill="#fff"></text></g></g></a>
-<path fill="#3155e7" stroke="#141414" stroke-width="3" d="M130 54Q131 86 160 88Q131 90 130 122Q129 90 100 88Q129 86 130 54Z"/>
-<path stroke="#141414" stroke-width="6" stroke-linecap="round" d="M385 104l19 -17m-26 4 6 -21m14 46 22 -3"/>
-</svg><small>Select a site to explore ↓</small></div></div>
-<div class="summary"><div class="tiles" id="tiles"></div>
-<p class="note">A design pass means the design is consistent on paper. A live pass means I ran the check in my lab VM and saved the output. This page shows saved results, not the network right now.</p></div>
-<section id="summary"><small>In short</small><h2>What this project shows</h2><div class="grid">
-<article><h3>The problem</h3>Small companies often grow one office at a time and end up with flat networks and no record of what can reach what. I wanted separated networks, encrypted links between offices and proof that the rules work.</article>
-<article><h3>What I built</h3>A headquarters and two branch offices in one Linux VM, for free. It has a backup firewall, a VPN tunnel from each branch, central logs and a script that tests all of it.</article>
-<article><h3>Skills I used</h3>VLANs, OSPF routing, IPsec VPNs, firewall rules, firewall failover, DHCP and DNS, Suricata, rsyslog, Linux, Bash and Python.</article>
-<article><h3>What went wrong</h3>My first failover test passed, but my own script then left the main firewall's failover service stopped. I only noticed because I checked again afterwards. Now it runs as its own service.</article>
-<article><h3>What I learned</h3>A passing test only covers the moment it ran. I now check the state after a test too, and I keep the output so I can prove what happened.</article>
-</div></section>
-<section id="replay"><small>Failure tests</small><h2>What happens when it breaks</h2>
-<p>These are saved results from my lab, not live events. Pick a test and step through it.</p>
-<div class="tabs" id="story-list"></div><div class="board story" id="story" aria-live="polite"></div></section>
-<section id="topology"><small>Topology</small><h2>How the sites connect</h2>
-<p>Select a site to see its networks and its path back to headquarters.</p>
-<div class="board"><div class="network" id="map"></div><div id="selection" aria-live="polite"></div></div></section>
-<section id="devices"><small>Devices</small><h2>Every device</h2>
-<p>Open a device to read its config. The configs use router and firewall syntax. The lab runs Linux versions of the same devices.</p>
-<div id="device-list"></div></section>
-<section id="vpn"><small>VPN board</small><h2>Tunnels to HQ</h2><div class="grid" id="tunnel-list"></div></section>
-<section id="walk"><small>Simulation</small><h2>Packet walk</h2>
-<p>Packet walk -- a trace through the design data, not live traffic.</p>
-<form id="walk-form"><label>From <select id="from"></select></label><label>To <select id="to"></select></label></form>
-<div id="verdict" aria-live="polite"></div>
-<ol id="hops"></ol></section>
-<section id="checks"><small>Verification</small><h2>What I checked</h2><div id="check-list"></div></section>
-<section id="decisions"><small>Design decisions</small><h2>Why it looks like this</h2><div class="grid" id="decision-list"></div></section>
-<section id="replicate"><small>Replicate this build</small><h2>Build it yourself</h2><ol id="steps"></ol>
-<p class="note">A config stays a draft until its device passes its checks in the lab.</p></section>
+<div class="stage" id="top">
+<header><b>Ibrahim Alborno</b><nav aria-label="Sections"><a href="#story">Story</a><a href="#reach">Who gets through</a><a href="#proof">Proof</a><a href="#devices">Devices</a><a href="#decisions">Decisions</a><a href="#replicate">Build it</a></nav></header>
+<main id="scene">
+<div class="title"><p>Secure Multi-Site Enterprise Network</p>
+<h1>Go ahead, break my network.</h1>
+<p id="intro">Loading the network.</p></div>
+<div id="world"></div>
 </main>
-<footer><b>Ibrahim Alborno</b><!-- Replace # with the portfolio address. --><a href="#">Back to portfolio</a><a href="https://github.com/ibrahimalborno/secure-multi-site-enterprise-network">GitHub repo</a></footer>
+<div class="console">
+<div class="buttons"><h2>Pick a disaster</h2><div id="disasters"></div></div>
+<div id="telling" aria-live="polite"></div>
+<div id="log" tabindex="0" role="region" aria-label="Saved output"></div>
+</div>
+<p class="fine">The moving dots are a drawing. The times and log lines are real output I saved from my lab, not live events.</p>
+</div>
+
+<section id="story"><h2>One company, three offices, zero dollars.</h2>
+<div class="numbers" id="numbers"></div>
+<dl>
+<dt>Why</dt><dd>Small companies often grow one office at a time. They end up with flat networks and no record of what can reach what. I wanted separate networks, encrypted links and proof that the rules work.</dd>
+<dt>What</dt><dd>A headquarters and two branches inside one Linux VM. It has a backup firewall, a VPN tunnel from each branch, central logs and a script that tests all of it.</dd>
+<dt>With</dt><dd>VLANs, OSPF, IPsec, firewall rules and failover, DHCP, DNS, Suricata, rsyslog, Linux, Bash and Python.</dd>
+<dt>Oops</dt><dd>My first failover test passed, but my own script then left the main firewall's failover service stopped. I only noticed because I checked again afterwards.</dd>
+<dt>So now</dt><dd>I check the state after a test too, and I keep the output so I can prove what happened.</dd>
+</dl></section>
+
+<section id="reach" class="blue"><h2>Who gets through?</h2>
+<p>Pick any two networks. This traces the design data, not live traffic.</p>
+<div class="reach"><div><div class="matrix" id="matrix"></div>
+<ul class="key"><li class="allowed">Allowed</li><li class="partly">Some services only</li><li class="blocked">Blocked</li></ul></div>
+<div class="answer"><form><label>From <select id="from"></select></label><label>To <select id="to"></select></label></form>
+<div id="verdict" aria-live="polite"></div><ol id="hops"></ol></div></div></section>
+
+<section id="proof" class="ink"><h2 id="score">Proof</h2>
+<p>Every tile is a check I ran in the lab. Open one to read what the machine said.</p>
+<div id="wall"></div>
+<h3>Checked on paper first</h3><p>A script compares the design files with each other. A pass here means the design is consistent.</p><ul id="paper"></ul></section>
+
+<section id="devices"><h2>Open the racks</h2>
+<p>Select a device to read its config. The configs use router and firewall syntax. The lab runs Linux versions of the same devices.</p>
+<div class="racks" id="racks"></div>
+<h3>The two cables between offices</h3><div id="tunnels"></div></section>
+
+<section id="decisions" class="ink"><h2>Why I built it this way</h2><div class="cards" id="decision-list" tabindex="0" role="region" aria-label="Design decisions, scroll sideways"></div></section>
+
+<section id="replicate"><h2>Build your own</h2><ol id="steps"></ol></section>
+<footer><b>Ibrahim Alborno</b><!-- Replace # with the portfolio address. --><a href="#">Back to portfolio</a><a href="https://github.com/ibrahimalborno/secure-multi-site-enterprise-network">GitHub repo</a><a href="#top">Break it again</a></footer>
+<dialog id="reader" aria-labelledby="reader-title"><form method="dialog"><button>Close</button></form><h2 id="reader-title"></h2><p id="reader-note"></p><pre id="reader-text" tabindex="0"></pre></dialog>
 <noscript>This page needs JavaScript to load the design data.</noscript>
 </body></html>
