@@ -1,5 +1,5 @@
 # HQ-CORE1 access rules. Same order as configs/pfsense-rules.md.
-table inet policy {
+table inet lab {
  counter users_drop {}
  counter servers_drop {}
  counter mgmt_drop {}

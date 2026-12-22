@@ -1,5 +1,5 @@
 # DMZ rules for HQ-FW1 and HQ-FW2. Same order as configs/pfsense-rules.md.
-table inet policy {
+table inet lab {
  counter dmz_drop {}
  counter inside_drop {}
  set clients {

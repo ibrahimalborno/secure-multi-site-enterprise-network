@@ -12,6 +12,7 @@ systemctl disable --now frr keepalived conntrackd suricata >/dev/null 2>&1
 for f in *.sh; do bash -n "$f"; done
 nft -c -f hq-core1.nft
 nft -c -f hq-fw.nft
+install -d /var/lib/multisite/smb/private /var/lib/multisite/share /run/multisite-services/ncalrpc
 testparm -s hq-smb.conf >/dev/null 2>&1
 echo '2. Removing the old build'
 systemctl disable multisite-core >/dev/null 2>&1 || true

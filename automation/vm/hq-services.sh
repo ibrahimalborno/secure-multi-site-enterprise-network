@@ -5,7 +5,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 d=/run/multisite-services
 s=/var/lib/multisite
 install -d -m 755 "$d" "$d/ncalrpc" "$d/sensor" "$s" "$s/web" "$s/share"
-install -d -m 700 "$s/smb"
+install -d -m 755 "$s/smb"; install -d -m 700 "$s/smb/private"
 install -m 644 "$here"/hq-*.conf "$d/"
 if [ ! -s "$s/web.key" ]; then
  (umask 077; openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj /CN=web.lab.local \
