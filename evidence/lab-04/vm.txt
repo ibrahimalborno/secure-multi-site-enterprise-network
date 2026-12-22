@@ -1,0 +1,37 @@
+2026-12-22 19:14:24
+               total        used        free      shared  buff/cache   available
+Mem:            3915         543        3111           1         483        3372
+Swap:           3914           0        3914
+  UNIT                         LOAD   ACTIVE SUB     DESCRIPTION
+  lab-dns.service              loaded active running /usr/sbin/dnsmasq -k --conf-file=/run/multisite-services/hq-dc1.conf
+  lab-drops-BR1-R1.service     loaded active running /usr/sbin/ulogd -c /run/multisite-services/BR1-R1-ulogd.conf
+  lab-drops-BR2-R1.service     loaded active running /usr/sbin/ulogd -c /run/multisite-services/BR2-R1-ulogd.conf
+  lab-drops-HQ-CORE1.service   loaded active running /usr/sbin/ulogd -c /run/multisite-services/HQ-CORE1-ulogd.conf
+  lab-drops-HQ-FW1.service     loaded active running /usr/sbin/ulogd -c /run/multisite-services/HQ-FW1-ulogd.conf
+  lab-drops-HQ-FW2.service     loaded active running /usr/sbin/ulogd -c /run/multisite-services/HQ-FW2-ulogd.conf
+  lab-drops-HQ-R1.service      loaded active running /usr/sbin/ulogd -c /run/multisite-services/HQ-R1-ulogd.conf
+  lab-file.service             loaded active running /usr/sbin/smbd --foreground --no-process-group --configfile=/run/multisite-services/hq-smb.conf
+  lab-forward-BR1-R1.service   loaded active running /usr/bin/python3 /usr/local/lib/multisite/forward.py BR1-R1 /var/log/multisite-devices/BR1-R1
+  lab-forward-BR2-R1.service   loaded active running /usr/bin/python3 /usr/local/lib/multisite/forward.py BR2-R1 /var/log/multisite-devices/BR2-R1
+  lab-forward-HQ-CORE1.service loaded active running /usr/bin/python3 /usr/local/lib/multisite/forward.py HQ-CORE1 /var/log/multisite-devices/HQ-CORE1
+  lab-forward-HQ-FW1.service   loaded active running /usr/bin/python3 /usr/local/lib/multisite/forward.py HQ-FW1 /var/log/multisite-devices/HQ-FW1
+  lab-forward-HQ-FW2.service   loaded active running /usr/bin/python3 /usr/local/lib/multisite/forward.py HQ-FW2 /var/log/multisite-devices/HQ-FW2
+  lab-forward-HQ-MON1.service  loaded active running /usr/bin/python3 /usr/local/lib/multisite/forward.py HQ-MON1 /run/multisite-services/sensor
+  lab-forward-HQ-R1.service    loaded active running /usr/bin/python3 /usr/local/lib/multisite/forward.py HQ-R1 /var/log/multisite-devices/HQ-R1
+  lab-ike-BR1-R1.service       loaded active running /usr/sbin/charon-systemd
+  lab-ike-BR2-R1.service       loaded active running /usr/sbin/charon-systemd
+  lab-ike-HQ-R1.service        loaded active running /usr/sbin/charon-systemd
+  lab-mail.service             loaded active running /usr/bin/python3 -m aiosmtpd -n -l 10.10.50.20:25 -c aiosmtpd.handlers.Sink
+  lab-relay.service            loaded active running /usr/sbin/dnsmasq -k --conf-file=/run/multisite-services/hq-relay.conf
+  lab-sensor.service           loaded active running /usr/bin/suricata -c /etc/suricata/suricata.yaml --pcap=mirror --runmode=single -S /run/multisite-services/mirror.rules -l /run/multisite-services/sensor
+  lab-syslog.service           loaded active running /usr/sbin/rsyslogd -n -i NONE -f /etc/rsyslog.d/multisite/hq-mon1-rsyslog.conf
+  lab-vrrp-HQ-FW1.service      loaded active running /usr/sbin/keepalived -P -n -l -G -p /run/HQ-FW1/main.pid -r /run/HQ-FW1/vrrp.pid -f /run/HQ-FW1/keep.conf
+  lab-vrrp-HQ-FW2.service      loaded active running /usr/sbin/keepalived -P -n -l -G -p /run/HQ-FW2/main.pid -r /run/HQ-FW2/vrrp.pid -f /run/HQ-FW2/keep.conf
+  lab-web.service              loaded active running /usr/bin/python3 /usr/local/lib/multisite/web.py 10.10.50.10 /var/lib/multisite/web /var/lib/multisite/web.crt /var/lib/multisite/web.key
+
+Legend: LOAD   → Reflects whether the unit definition was properly loaded.
+        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.
+        SUB    → The low-level unit activation state, values depend on unit type.
+
+25 loaded units listed. Pass --all to see loaded but inactive units, too.
+To show all installed unit files use 'systemctl list-unit-files'.

@@ -4,7 +4,12 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 down(){
  local unit n
- systemctl stop 'lab-*' 2>/dev/null || true
+ # Do not wait here. During a VM shutdown systemd would wait for this script at the same time.
+ systemctl stop --no-block 'lab-*' 2>/dev/null || true
+ for n in $(seq 20); do
+  systemctl list-units --no-legend --state=active 'lab-*' | grep . >/dev/null || break
+  sleep 0.5
+ done
  for n in $(ip netns list | awk '{print $1}' | grep -E '^(HQ|BR1|BR2)-|^client' || true); do
   ip netns pids "$n" | xargs -r kill 2>/dev/null || true
  done
@@ -17,6 +22,7 @@ down(){
 }
 case ${1:-} in
  up)
+  rm -rf /var/log/multisite /var/log/multisite-devices
   install -d -o frr -g frr /run/frr
   bash "$here/hq-core.sh"
   bash "$here/hq-access.sh"

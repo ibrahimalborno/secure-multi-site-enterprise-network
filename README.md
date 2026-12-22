@@ -22,13 +22,14 @@ live demonstration website.
 
 ## Status
 
-The headquarters site runs in a Linux lab VM. On 22 December 2026 all 21
-HQ checks passed, and they passed again after I restarted the VM. The
-[verification plan](docs/verification-plan.md) links to the saved output.
+Headquarters, both branch offices and both VPN tunnels run in a Linux lab
+VM. On 22 December 2026 all 39 checks passed, including a full VM restart.
+The [verification plan](docs/verification-plan.md) links to the saved
+output.
 
-Both branch offices, the VPN tunnels and the dashboard are not built yet.
-AWS and dual ISPs are still goals. The web and mail servers are small test
-services, not full products.
+The site in `site/` shows the design and the saved results. AWS, dual ISPs
+and internet access are still goals. The web and mail servers are small
+test services, not full products.
 
 ---
 

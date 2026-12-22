@@ -1,0 +1,10 @@
+$ grep -m 5 established /var/log/multisite/BR1-R1.log
+Tue Dec 22 07:39:40 PM UTC 2026
+2026-12-22T19:37:59+00:00 BR1-R1 ike: Dec 22 19:37:40 08[IKE] IKE_SA hq[1] established between 198.51.100.2[198.51.100.2]...198.51.100.1[198.51.100.1]
+2026-12-22T19:37:59+00:00 BR1-R1 ike: Dec 22 19:37:40 08[IKE] CHILD_SA hq{1} established with SPIs c4f18a9a_i c770e178_o and TS 0.0.0.0/0 === 0.0.0.0/0
+exit=0
+$ grep -m 5 established /var/log/multisite/BR2-R1.log
+Tue Dec 22 07:39:40 PM UTC 2026
+2026-12-22T19:37:55+00:00 BR2-R1 ike: Dec 22 19:37:40 11[IKE] IKE_SA hq[1] established between 198.51.100.6[198.51.100.6]...198.51.100.5[198.51.100.5]
+2026-12-22T19:37:55+00:00 BR2-R1 ike: Dec 22 19:37:40 11[IKE] CHILD_SA hq{1} established with SPIs cce053b8_i c24249a2_o and TS 0.0.0.0/0 === 0.0.0.0/0
+exit=0

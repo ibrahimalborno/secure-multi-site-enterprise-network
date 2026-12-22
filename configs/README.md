@@ -1,4 +1,4 @@
-HQ checks passed on Dec 22, 2026. The HQ router's VPN part and both branches are still drafts.
+The lab versions of all 21 devices passed their checks on Dec 22, 2026.
 
 # Config set
 

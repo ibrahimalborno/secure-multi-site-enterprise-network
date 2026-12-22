@@ -1,0 +1,10 @@
+$ in_ns HQ-R1 vtysh -N HQ-R1 -c show ip ospf neighbor
+Tue Dec 22 07:44:50 PM UTC 2026
+% Can't open configuration file /etc/frr/HQ-R1/vtysh.conf due to 'No such file or directory'.
+
+Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL
+4.4.4.4           1 Full/-          8.354s            31.786s 10.255.1.2      core:10.255.1.1                      1     0     0
+2.2.2.2           1 Full/-          4.960s            35.037s 10.255.0.2      tunnel1:10.255.0.1                   1     0     0
+3.3.3.3           1 Full/-          4.222s            35.774s 10.255.0.6      tunnel2:10.255.0.5                   2     0     0
+
+exit=0

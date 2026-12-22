@@ -1,12 +1,12 @@
 $ in_ns HQ-FW1 conntrack -L -p tcp --dport 25
-Tue Dec 22 07:15:57 PM UTC 2026
+Tue Dec 22 07:46:09 PM UTC 2026
 conntrack v1.4.8 (conntrack-tools): 2 flow entries have been shown.
-tcp      6 431999 ESTABLISHED src=10.10.10.163 dst=10.10.50.20 sport=54058 dport=25 src=10.10.50.20 dst=10.10.10.163 sport=25 dport=54058 [ASSURED] mark=0 use=1
-tcp      6 85 TIME_WAIT src=10.10.10.163 dst=10.10.50.20 sport=46206 dport=25 src=10.10.50.20 dst=10.10.10.163 sport=25 dport=46206 [ASSURED] mark=0 use=1
+tcp      6 431999 ESTABLISHED src=10.10.10.184 dst=10.10.50.20 sport=59438 dport=25 src=10.10.50.20 dst=10.10.10.184 sport=25 dport=59438 [ASSURED] mark=0 use=1
+tcp      6 86 TIME_WAIT src=10.10.10.184 dst=10.10.50.20 sport=37058 dport=25 src=10.10.50.20 dst=10.10.10.184 sport=25 dport=37058 [ASSURED] mark=0 use=1
 exit=0
 $ in_ns HQ-FW2 conntrack -L -p tcp --dport 25
-Tue Dec 22 07:15:57 PM UTC 2026
+Tue Dec 22 07:46:09 PM UTC 2026
 conntrack v1.4.8 (conntrack-tools): 2 flow entries have been shown.
-tcp      6 431999 ESTABLISHED src=10.10.10.163 dst=10.10.50.20 sport=54058 dport=25 src=10.10.50.20 dst=10.10.10.163 sport=25 dport=54058 [ASSURED] mark=0 use=1
-tcp      6 85 TIME_WAIT src=10.10.10.163 dst=10.10.50.20 sport=46206 dport=25 src=10.10.50.20 dst=10.10.10.163 sport=25 dport=46206 [ASSURED] mark=0 use=1
+tcp      6 86 TIME_WAIT src=10.10.10.184 dst=10.10.50.20 sport=37058 dport=25 src=10.10.50.20 dst=10.10.10.184 sport=25 dport=37058 [ASSURED] mark=0 use=1
+tcp      6 431999 ESTABLISHED src=10.10.10.184 dst=10.10.50.20 sport=59438 dport=25 src=10.10.50.20 dst=10.10.10.184 sport=25 dport=59438 [ASSURED] mark=0 use=1
 exit=0

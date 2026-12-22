@@ -1,0 +1,33 @@
+$ in_ns BR1-PC1 ping -c 3 10.10.20.10
+Tue Dec 22 07:39:07 PM UTC 2026
+PING 10.10.20.10 (10.10.20.10) 56(84) bytes of data.
+64 bytes from 10.10.20.10: icmp_seq=1 ttl=61 time=0.554 ms
+64 bytes from 10.10.20.10: icmp_seq=2 ttl=61 time=0.237 ms
+64 bytes from 10.10.20.10: icmp_seq=3 ttl=61 time=0.256 ms
+
+--- 10.10.20.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2038ms
+rtt min/avg/max/mdev = 0.237/0.349/0.554/0.145 ms
+exit=0
+$ in_ns BR1-PC2 ping -c 3 10.10.20.10
+Tue Dec 22 07:39:09 PM UTC 2026
+PING 10.10.20.10 (10.10.20.10) 56(84) bytes of data.
+64 bytes from 10.10.20.10: icmp_seq=1 ttl=61 time=0.595 ms
+64 bytes from 10.10.20.10: icmp_seq=2 ttl=61 time=0.259 ms
+64 bytes from 10.10.20.10: icmp_seq=3 ttl=61 time=0.227 ms
+
+--- 10.10.20.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2089ms
+rtt min/avg/max/mdev = 0.227/0.360/0.595/0.166 ms
+exit=0
+$ in_ns BR1-PC3 ping -c 3 10.10.20.10
+Tue Dec 22 07:39:11 PM UTC 2026
+PING 10.10.20.10 (10.10.20.10) 56(84) bytes of data.
+64 bytes from 10.10.20.10: icmp_seq=1 ttl=61 time=2.25 ms
+64 bytes from 10.10.20.10: icmp_seq=2 ttl=61 time=0.275 ms
+64 bytes from 10.10.20.10: icmp_seq=3 ttl=61 time=0.236 ms
+
+--- 10.10.20.10 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2022ms
+rtt min/avg/max/mdev = 0.236/0.919/2.246/0.938 ms
+exit=0

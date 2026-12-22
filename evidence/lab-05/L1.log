@@ -1,0 +1,11 @@
+$ ls -l /var/log/multisite
+Tue Dec 22 07:46:56 PM UTC 2026
+total 372
+-rw-r--r-- 1 root root  32869 Dec 22 19:46 BR1-R1.log
+-rw-r--r-- 1 root root  29755 Dec 22 19:46 BR2-R1.log
+-rw-r--r-- 1 root root  24478 Dec 22 19:46 HQ-CORE1.log
+-rw-r--r-- 1 root root  13258 Dec 22 19:46 HQ-FW1.log
+-rw-r--r-- 1 root root   5152 Dec 22 19:46 HQ-FW2.log
+-rw-r--r-- 1 root root 201601 Dec 22 19:46 HQ-MON1.log
+-rw-r--r-- 1 root root  45532 Dec 22 19:46 HQ-R1.log
+exit=0

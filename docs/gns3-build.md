@@ -79,3 +79,9 @@ The first two install attempts stopped before they changed the running lab. I ha
 All 21 checks passed, and the VM restarted by itself with the new boot setting. HQ came back with no manual steps and all 21 checks passed again. I saved the output [before](../evidence/hq-02/) and [after](../evidence/hq-03/) the restart. The open mail session kept working when the standby firewall took over.
 
 I found a mistake after that run. The check script started keepalived on HQ-FW1 again inside its own job, and systemd stopped it when the job ended. HQ-FW2 then held the virtual addresses alone. The checks passed while they ran, but the pair had no spare afterwards. I changed the scripts so keepalived runs as its own service.
+
+## Branches, tunnels and logging
+
+I added both branches, the two IPsec tunnels and rsyslog in one install. The first try failed every check because the lab service was already marked as running, so systemd did not build anything. I changed the installer to restart the service. The second try passed all 38 checks, then passed them again after the VM restarted. HQ-FW1 stayed active after the checks this time.
+
+The shutdown took about five minutes. My stop script waited for systemd while systemd waited for the script, until it timed out. The old logs were not cleared for the same reason. I changed the script so it does not wait. I have not run that change in the VM yet.

@@ -1,4 +1,5 @@
-Draft written Nov 28, 2026. Not loaded, not verified.
+Draft written Nov 28, 2026. Not loaded in pfSense. The lab runs these rules
+in nftables, and the ones covered by the verification plan passed on Dec 22, 2026.
 
 # pfSense rules
 
