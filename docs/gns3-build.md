@@ -84,4 +84,6 @@ I found a mistake after that run. The check script started keepalived on HQ-FW1 
 
 I added both branches, the two IPsec tunnels and rsyslog in one install. The first try failed every check because the lab service was already marked as running, so systemd did not build anything. I changed the installer to restart the service. The second try passed all 38 checks, then passed them again after the VM restarted. HQ-FW1 stayed active after the checks this time.
 
-The shutdown took about five minutes. My stop script waited for systemd while systemd waited for the script, until it timed out. The old logs were not cleared for the same reason. I changed the script so it does not wait. I have not run that change in the VM yet.
+The shutdown took about five minutes. I first blamed my stop script, but the VirtualBox log shows the whole VM was frozen for 285 of those seconds, from 19:39:50 to 19:44:35 UTC. The stop step was then cut off as timed out, and the old logs were not cleared. I made the stop script safer anyway. I have not run that change in the VM yet.
+
+The VM froze seven times between 19:29 and 20:06 UTC, for one to five minutes each. I do not know the cause yet. Both passing runs were outside the frozen periods.
