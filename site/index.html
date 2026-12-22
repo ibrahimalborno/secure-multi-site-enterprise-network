@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure Multi-Site Enterprise Network</title>
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./script.js"></script>
+</head><body>
+<header><b><i></i>Ibrahim Alborno</b><a href="#checks">Verification ↓</a></header>
+<main>
+<div class="hero">
+<small>Project / Networking</small>
+<h1>Secure <mark>Multi-Site</mark> Enterprise Network</h1>
+<p>A simulated company network with Headquarters, Branch Office 1, Branch Office 2, and an AWS environment.</p>
+<div class="status">Designed — GNS3 build and verification pending.</div>
+<a class="pill" href="#map">Explore topology ↘</a> <a class="pill light" href="#build">Build order ↓</a>
+</div>
+<section><small>01 / Scope</small><h2>The setup</h2>
+<p>I designed the first phase around Headquarters (HQ), Branch Office 1 (BR1) and Branch Office 2 (BR2). Each branch has a planned IPsec link to HQ. I left the AWS connection for a later phase.</p></section>
+<section><small>02 / Architecture</small><h2>Design decisions</h2>
+<div class="grid"><article><h3>VLANs by role</h3>I separated Users (10), Servers (20) and Management (30) at each site so I can set different access rules for each group. I included Guest (99) only at HQ because neither branch has a guest subnet in the plan.</article>
+<article><h3>Inter-VLAN routing</h3>I plan to route between VLANs through one pfSense firewall per site so I can apply policy there. My router drafts also assign the .1 gateways to subinterfaces. I need to settle gateway ownership and adjust the interfaces and routes before loading anything.</article>
+<article><h3>Local DHCP and DNS</h3>I planned DHCP and DNS at each site. I assumed pfSense would provide both services, but I left the server choice open and the scopes unwritten.</article>
+<article><h3>VPNs back to HQ</h3>I chose a separate IPsec tunnel from each branch to HQ so I can run OSPF over each link. I left AWS out of the first draft to limit cost and complexity. I also deferred BGP, dual ISPs and firewall high availability.</article>
+<article><h3>IP plan</h3>I use the second octet for the site (10 for HQ, 20 for BR1 and 30 for BR2) and the third for the VLAN in each /24. I reserved 10.255.0.0/30 for HQ to BR1 and 10.255.0.4/30 for HQ to BR2.</article></div></section>
+<section id="map"><small>03 / Design diagram — interactive</small><h2>Interactive topology</h2>
+<p>Select a branch to trace its planned VPN path. Select HQ to see both. I’ll add results under Verification after the GNS3 build.</p>
+<div class="board"><div class="network">
+<button aria-pressed="false" data-site="BR1"><strong>BR1</strong><span>VLAN 10 Users<code>10.20.10.0/24</code></span><span>VLAN 20 Servers<code>10.20.20.0/24</code></span><span>VLAN 30 Management<code>10.20.30.0/24</code></span></button><div class="line">IPsec VPN<hr>10.255.0.0/30</div><button aria-pressed="true" data-site="HQ"><strong>HQ</strong><span>VLAN 10 Users<code>10.10.10.0/24</code></span><span>VLAN 20 Servers<code>10.10.20.0/24</code></span><span>VLAN 30 Management<code>10.10.30.0/24</code></span><span>VLAN 99 Guest<code>10.10.99.0/24</code></span></button><div class="line">IPsec VPN<hr>10.255.0.4/30</div><button aria-pressed="false" data-site="BR2"><strong>BR2</strong><span>VLAN 10 Users<code>10.30.10.0/24</code></span><span>VLAN 20 Servers<code>10.30.20.0/24</code></span><span>VLAN 30 Management<code>10.30.30.0/24</code></span></button>
+</div><div id="selection" aria-live="polite"></div></div></section>
+<section id="checks"><small>04 / Planned checks</small><h2>Verification</h2>
+<p>I haven’t run these checks. Expand each item for the command and what I expect to see.</p>
+<details><summary>DHCP leases</summary><p>At each site, on a client in each enabled scope, I will run <code>ipconfig /renew</code> then <code>ipconfig /all</code>. I expect a current lease in the correct VLAN /24, the agreed gateway and DNS addresses, and a matching client and address in the DHCP lease table.</p><small>Result — [FILL FROM RUN]</small></details>
+<details><summary>Inter-VLAN routing</summary><p>From Users at each site I will run <code>curl -I https://[LOCAL_SERVER_NAME]/</code> against a known HTTPS service in Servers and <code>ping [LOCAL_MANAGEMENT_IP]</code>. I expect an HTTP response across VLANs and no Management replies, with a matching pfSense block log. I will check the server address and confirm both targets are reachable locally first.</p><small>Result — [FILL FROM RUN]</small></details>
+<details><summary>IPsec tunnels</summary><p>On HQ and both branches I will run <code>show crypto ikev2 sa</code> and <code>show crypto ipsec sa</code> before and after the branch pings. I expect an established IKEv2 association per peer, inbound and outbound IPsec associations and rising encrypt and decrypt counters on both ends of each link.</p><small>Result — [FILL FROM RUN]</small></details>
+<details><summary>OSPF neighbors</summary><p>After IPsec, I will run <code>show ip ospf neighbor</code> and <code>show ip route ospf</code> on all three routers. I expect FULL for 2.2.2.2 on HQ Tunnel0 and 3.3.3.3 on HQ Tunnel1, FULL for 1.1.1.1 on each branch Tunnel0 and remote VLAN routes via the tunnels.</p><small>Result — [FILL FROM RUN]</small></details>
+<details><summary>BR1 to HQ</summary><p>From BR1 Users I will run <code>ping [HQ_SERVER_IP]</code> to a host in 10.10.20.0/24. I expect replies from that host and ESP on the WAN capture without clear ping traffic.</p><small>Result — [FILL FROM RUN]</small></details>
+<details><summary>BR2 to HQ</summary><p>From BR2 Users I will run <code>ping [HQ_SERVER_IP]</code> to the same HQ Servers host. I expect replies from that host and ESP on the BR2 WAN capture without clear ping traffic.</p><small>Result — [FILL FROM RUN]</small></details>
+<aside>Results after the GNS3 build.<small>Pending · No evidence yet</small></aside></section>
+<section id="build"><small>05 / GNS3</small><h2>Replicate this build</h2>
+<p>My configs are drafts. I haven’t loaded or verified them in GNS3.</p>
+<ol>
+<li>Create HQ, BR1 and BR2 with a router, switch, pfSense and test hosts at each site. Connect both branches to HQ. Compare the links with <code>configs/README.md</code>. Resolve gateway ownership, WAN addresses and the HQ next hop before loading.</li>
+<li>Load the interface sections of <code>configs/hq-router.cfg</code>, <code>configs/br1-router.cfg</code> and <code>configs/br2-router.cfg</code>. Check VLANs, trunks and gateways. Load OSPF and inspect local routes.</li>
+<li>Create aliases and enter <code>configs/pfsense-rules.md</code> in order. Confirm DNS and DHCP placement and configure the scopes.</li>
+<li>Supply keys outside the repo. Load IPsec on HQ, BR1 and BR2 in that order. Bring up HQ to BR1 first, then HQ to BR2. Check OSPF neighbors and routes again.</li>
+<li>Follow <code>testing/verification-checklist.md</code> and <code>docs/verification-plan.md</code>. Record actual output and save sanitized screenshots and packet summaries.</li>
+</ol></section>
+<section><small>06 / Planned stack</small><h2>Tools &amp; technologies</h2><div class="tools"><div><small>Routing</small>OSPF (internal), BGP (edge, dual ISP)</div>
+<div><small>Firewall</small>pfSense, HA pair, zones and policy</div>
+<div><small>Switching / VLANs</small>Managed switching / virtual switching, 802.1Q VLANs</div>
+<div><small>Services</small>DNS, DHCP (per site)</div>
+<div><small>VPN</small>Site-to-site IPsec</div>
+<div><small>Addressing</small>IPv4 subnetting, NAT/PAT</div>
+<div><small>Security monitoring</small>Suricata (IDS), Wazuh, centralized logging</div>
+<div><small>Automation</small>Ansible</div>
+<div><small>Cloud</small>AWS (hybrid cloud site)</div>
+<div><small>Verification</small>Wireshark packet captures, Nmap scans</div>
+<div><small>Demo site</small>Website on Vercel, dashboard, demo API</div>
+<div><small>Documentation</small>Markdown, diagrams</div></div></section>
+</main>
+<footer><b>Ibrahim Alborno</b><a aria-disabled="true">Back to portfolio [URL pending]</a><a href="https://github.com/ibrahimalborno/secure-multi-site-enterprise-network">GitHub ↗</a></footer>
+</body></html>

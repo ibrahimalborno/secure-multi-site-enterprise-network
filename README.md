@@ -87,6 +87,16 @@ recovery.
 
 ## Architecture
 
+I wrote the following VLANs into the draft configs.
+
+| Site | VLANs |
+| --- | --- |
+| Headquarters (HQ) | 10 Users, 20 Servers, 30 Management, 99 Guest |
+| Branch Office 1 (BR1) | 10 Users, 20 Servers, 30 Management |
+| Branch Office 2 (BR2) | 10 Users, 20 Servers, 30 Management |
+
+[Design decisions](docs/design-decisions.md) · [Verification plan](docs/verification-plan.md)
+
 The diagram below shows the target architecture. Detailed design
 documents will live in `architecture/`.
 
