@@ -198,6 +198,9 @@ footer .again:hover{color:var(--ink)}
 .cover i{background:var(--hot);margin-right:-2px;box-shadow:0 0 0 1px var(--hot);transform:translateY(101%)}
 .cover b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:clamp(50px,11vw,190px);line-height:.95;letter-spacing:-.06em;color:var(--ink);padding:0 4vw}
 [tabindex="-1"]:focus{outline:0}
+.tag-along{position:fixed;z-index:15;left:0;top:0;pointer-events:none;background:var(--hot);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:5px 11px;font-size:15px;font-weight:bold;white-space:nowrap;scale:0;transform-origin:0 0;transition:scale .18s cubic-bezier(.2,1.4,.4,1)}
+.tag-along.on{scale:1}
+#reader-text.typing:after{content:"";display:inline-block;width:.6em;height:1.1em;background:var(--hot);vertical-align:text-bottom}
 
 /* Movement */
 .lit{transition:opacity .3s}

@@ -24,12 +24,39 @@ async function readText(path) {
   return reply.text();
 }
 
-async function openReader(title, note, path, fallback) {
+let typing;
+async function openReader(title, note, path, fallback, typed) {
+  clearInterval(typing);
   $('reader-title').textContent = title;
   $('reader-note').textContent = note;
   $('reader-text').textContent = path ? 'Loading.' : fallback;
   $('reader').showModal();
-  if (path) $('reader-text').textContent = await readText(path).catch(() => fallback);
+  if (!path) return;
+  const text = await readText(path).catch(() => fallback);
+  if ($('reader-title').textContent !== title) return;
+  $('reader-text').textContent = text;
+  if (typed && !calm.matches) typeOut(text);
+}
+
+// Saved output prints itself like a terminal. A click or key press shows it all.
+function typeOut(text) {
+  const box = $('reader-text'), dialog = $('reader'), start = performance.now(), time = Math.min(2200, 500 + text.length * 0.7);
+  const stop = () => {
+    clearInterval(typing);
+    box.textContent = text;
+    box.classList.remove('typing');
+    dialog.removeEventListener('pointerdown', stop);
+    dialog.removeEventListener('keydown', stop);
+  };
+  box.classList.add('typing');
+  box.textContent = '';
+  dialog.addEventListener('pointerdown', stop);
+  dialog.addEventListener('keydown', stop);
+  typing = setInterval(() => {
+    const part = (performance.now() - start) / time;
+    if (part >= 1 || !dialog.open) return stop();
+    box.textContent = text.slice(0, Math.ceil(text.length * part));
+  }, 30);
 }
 
 const openConfig = d => openReader(`${d.name}, ${d.role}`,
@@ -310,7 +337,8 @@ function reach(data) {
     $('matrix').append(el('span', { className: 'row' }, name(from)));
     data.vlans.forEach((to, t) => {
       // The lists beside the grid do the same job for keyboards and screen readers.
-      const cell = el('button', { type: 'button', tabIndex: -1, ariaHidden: 'true', className: ruleFor(from, to).result, title: `${name(from)} to ${name(to)}` });
+      const cell = el('button', { type: 'button', tabIndex: -1, ariaHidden: 'true', className: ruleFor(from, to).result, });
+      cell.dataset.tag = `${name(from)} to ${name(to)}`;
       cell.addEventListener('click', () => { $('from').value = f; $('to').value = t; draw(); });
       cells.push(cell);
       $('matrix').append(cell);
@@ -368,7 +396,7 @@ function proof(data) {
       const good = c.result?.startsWith('Pass');
       const tile = el('button', { type: 'button', className: good ? 'pass' : 'open' }, el('b', {}, c.id), el('span', {}, c.check), el('em', {}, good ? 'Pass' : c.result ? 'Did not pass' : 'Not run'));
       tile.addEventListener('click', () => openReader(`${c.id}: ${c.check}`, `Command: ${plain(c.command)}. Good output: ${plain(c.expect)}.`,
-        c.log ? `data/evidence/${c.log}` : null, c.log ? '[Could not load the saved output]' : c.text || '[FILL FROM RUN]'));
+        c.log ? `data/evidence/${c.log}` : null, c.log ? '[Could not load the saved output]' : c.text || '[FILL FROM RUN]', true));
       return tile;
     })));
   }
@@ -472,6 +500,22 @@ function pin() {
     });
     card.addEventListener('pointerleave', () => { card.style.transform = ''; });
   }
+}
+
+// A label follows the mouse over anything that opens.
+function cursor() {
+  if (!matchMedia('(hover: hover)').matches) return;
+  const tag = el('div', { className: 'tag-along', ariaHidden: 'true' });
+  document.body.append(tag);
+  document.addEventListener('pointermove', e => {
+    const over = e.pointerType === 'mouse' && e.target.closest?.('.tiles button,.rack button,.matrix button');
+    tag.classList.toggle('on', Boolean(over));
+    if (!over) return;
+    tag.textContent = over.dataset.tag || (over.closest('.rack') ? 'Read the config' : 'Read the output');
+    const left = Math.min(e.clientX + 16, innerWidth - tag.offsetWidth - 8);
+    tag.style.translate = `${left}px ${e.clientY + 20}px`;
+  });
+  addEventListener('scroll', () => tag.classList.remove('on'), { passive: true });
 }
 
 // Menu links cover the page, jump, then uncover the new section.
@@ -630,6 +674,7 @@ readText('data/network-data.json').then(JSON.parse).then(data => {
   motion();
   dock();
   transitions();
+  cursor();
 }).catch(error => {
   console.error(error);
   $('intro').textContent = 'I could not load the design data. Open this page through a web server, not as a file.';
