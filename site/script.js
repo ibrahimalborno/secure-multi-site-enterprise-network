@@ -497,7 +497,7 @@ function wheel() {
     radius = (cards[0].offsetWidth + 18) / (2 * Math.tan(rad(STEP / 2))) + tall / 2;
     width = radius * Math.sin(rad(STEP));
     cards.forEach(card => { card.style.height = `${tall}px`; });
-    list.style.height = `${tall + 130}px`;
+    list.style.height = `${tall + 100}px`;
     const inner = radius - tall / 2 - 40;
     Object.assign(rim.style, { width: `${inner * 2 + 40}px`, height: `${inner * 2 + 40}px`, top: `${24 + tall + 20}px`, marginLeft: `${-inner - 20}px` });
     for (const circle of rim.querySelectorAll('circle')) for (const [key, value] of [['cx', inner + 20], ['cy', inner + 20], ['r', inner]]) circle.setAttribute(key, value);
